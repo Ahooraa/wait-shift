@@ -12,3 +12,15 @@ def test_crn_uniform_matches_numpy():
     keys += [(0, 0, 0), (1, 0, 1), (7, 1, 0), (2**32 - 1,) * 3, (5, 2**32, 3), (5, 3, 2**32), (2**40, 1, 1)]
     for k in keys:
         assert crn_uniform(*k) == np.random.default_rng(list(k)).random(), k
+
+
+def test_forecast_sampler_reuses_exact_task_durations():
+    from testbed.sebs_scenario import CrnSampler
+
+    sampler = CrnSampler([np.linspace(0.1, 0.9, 101), np.linspace(2., 3., 101)], 9)
+    forecast = sampler.forecast_bank_sampler()
+    keys = [(0, 8, 2), (1, 8, 2), (1, 9, 2), (1, 9, 3)]
+    for _ in range(2):
+        for key in keys:
+            assert forecast.for_run(*key) == sampler.for_run(*key)
+    assert forecast.for_run.cache_info().hits == len(keys)

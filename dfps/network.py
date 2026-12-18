@@ -26,8 +26,30 @@ class Network:
         if not np.isfinite(h).all():
             raise ValueError("network is not connected")
         self.h = h.astype(np.int64)
+        self.model = "HOP-1"
+        self.hosts = None
         self.diameter = int(self.h.max())
         self.neighbors = [np.flatnonzero(a[k]) for k in range(ne)]
+
+    def use_hosts(self, hosts, local_bw, remote_bw):
+        """Set HOST-1 effective distances while preserving the original hop graph."""
+        hosts = np.asarray(hosts)
+        local_bw, remote_bw = float(local_bw), float(remote_bw)
+        if hosts.shape != (self.ne,) or not np.isfinite([local_bw, remote_bw]).all() or min(local_bw, remote_bw) <= 0:
+            raise ValueError("HOST-1 requires one host per node and positive finite bandwidths")
+        if self.epd != 0:
+            raise ValueError("HOST-1 requires zero propagation delay")
+        if getattr(self, "model", "HOP-1") != "HOP-1":
+            raise ValueError("The network model has already been configured")
+        self.topology_hops = self.h.copy()
+        self.hosts = hosts.copy()
+        same_host = hosts[:, None] == hosts[None, :]
+        self.h = self.topology_hops.astype(float)
+        self.h[same_host] = remote_bw / local_bw
+        np.fill_diagonal(self.h, 0.0)
+        self.bw = remote_bw
+        self.local_bw = local_bw
+        self.model = "HOST-1"
 
     def stt(self, size_mb, k, k2):
         """Eq. 1-2 for one state of size SS = size_mb."""

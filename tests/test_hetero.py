@@ -110,3 +110,17 @@ def test_ondemand_weighted_capacity_never_exceeded():
     sim.check_invariants()
     for k in range(sim.N):
         assert float(sim.cnt[:, k] @ sc.fw) <= sc.ecc[k] + 1e-9
+
+
+def test_weighted_pl5_action_trace_reconstructs_proposal():
+    from testbed.diag.hsp_record import validate_actions
+
+    sc = weighted_scenario()
+    counts = proportional_counts(np.ones(len(sc.functions)), sc.ecc.sum(), fw=sc.fw)
+    current = np.zeros((sc.network.ne, len(sc.functions)), dtype=int)
+    actions = []
+    kwargs = dict(counts=counts, queue_term=False, incr=True, fill="shortfall")
+    target = queue_aware_placement(sc, cur=current, actions=actions, **kwargs)
+    assert actions
+    validate_actions(current, target, actions, sc.fw, sc.ecc)
+    assert np.array_equal(target, queue_aware_placement(sc, cur=current, **kwargs))

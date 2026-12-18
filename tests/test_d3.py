@@ -3,7 +3,9 @@ import numpy as np
 
 from dfps.controllers import affinity_greedy_placement
 from dfps.d3 import O3SurrogateAdjuster, Surrogate, candidates, simulate_candidate
+from dfps.dispatchers import transfer_only
 from dfps.nsga2 import PlacementProblem
+from dfps.o3s import clone_score, clone_scores
 from dfps.sim import Sim
 from dfps.traces import build_trace_scenario, function_rates, workflow_rates
 
@@ -49,6 +51,37 @@ def test_simulate_candidate_does_not_touch_the_live_system():
     before = (sim.cnt.copy(), sim.active, len(sim.events), sim.now)
     v = simulate_candidate(sim, affinity_greedy_placement(sc), 10.0)
     assert v >= 0 and (sim.cnt == before[0]).all() and sim.active == before[1] and len(sim.events) == before[2] and sim.now == before[3]
+
+
+def test_forecast_transfer_cache_matches_uncached_scoring():
+    sc = scen()
+    initial = x0(sc)
+    sim = Sim(sc, initial, warmup=0, dispatcher=transfer_only)
+    layouts = [initial, affinity_greedy_placement(sc)]
+    forecast = [(0.5, 0, 0), (1.0, 0, 1), (1.5, 0, 0)]
+    before = sim.events
+    reference = [clone_score(sim, x, 8, fc=forecast) for x in layouts]
+    assert min(reference) > 0
+    assert clone_scores(sim, layouts, 8, fc=forecast) == reference
+    assert sim.events is before and "_forecast_transfer_rows" not in vars(sim)
+
+
+def test_forecast_deadline_discards_partial_score_and_restores_source(monkeypatch):
+    from dfps import o3s
+
+    sc = scen()
+    initial = x0(sc)
+    sim = Sim(sc, initial, warmup=0, dispatcher=transfer_only)
+    forecast = [(0.5, 0, 0)]
+    events, hash_state = sim.events, sim._hash
+    expected = clone_score(sim, initial, 8, fc=forecast)
+    monkeypatch.setattr(o3s, "perf_counter", lambda: 0.0)
+    assert clone_scores(sim, [initial], 8, fc=forecast, deadline=1.0) == [expected]
+
+    times = iter((0.0, 0.0, 0.0, 0.0, 1.0))
+    monkeypatch.setattr(o3s, "perf_counter", lambda: next(times, 1.0))
+    assert clone_scores(sim, [initial, initial], 8, fc=forecast, deadline=1.0) == []
+    assert sim.events is events and sim._hash is hash_state and sim.active == 0
 
 
 def test_o3_adjuster_runs_and_measures_tau():

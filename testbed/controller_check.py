@@ -66,7 +66,7 @@ def systems(arm):
 def one_seed(link, args, seed):
     build, warm, live_cls = systems(args.arm)
     sc, samp = S.build(seed, apps=[args.app], rho=args.rho, ne=args.ne, duration_s=args.duration, rate_cap=args.rate_cap, arrivals=args.arrivals,
-                       weights=args.weights)
+                       weights=args.weights, network_model=args.network_model, network_profile=args.network_profile)
     if sc.meta.get("capacity_model") == "CAP-U" and not args.allow_cap_u:     # 13 Nov 2026: 40 measured runs ran on CAP-U by default and had to be repeated (user decision: weighted capacity)
         raise SystemExit("the scenario is CAP-U (one slot per container); measured testbed runs use a weighted capacity model (--weights). Use --allow-cap-u only for a labelled trial run")
     X0 = PlacementProblem(sc.network, sc.ecc, np.array([f.exec_time for f in sc.functions]), fw=sc.fw).random(np.random.default_rng(seed))
@@ -87,6 +87,9 @@ def one_seed(link, args, seed):
     out = {"seed": seed,
            # 13 Nov 2026: every result says which capacity model and weights it ran under (the 40 CAP-U runs of 13 Nov had no such field and the default went unnoticed)
            "capacity_model": sc.meta["capacity_model"], "weights_option": args.weights, "arm": args.arm, "app": args.app,
+           "network_model": sc.network.model,
+           "network_profile": ({"local_mb_s": sc.network.local_bw, "remote_mb_s": sc.network.bw, "hosts": sc.network.hosts.tolist()}
+                               if sc.network.model == "HOST-1" else None),
            "capacity": {k: sc.meta[k] for k in ("fw_source", "fw_reference_mb", "fw_clip", "fw_rounding", "fw_load_scale", "fw_load_error", "fw_by_function", "configured_memory_mb",
                                                 "derived_vcpu_aws_1769mb") if k in sc.meta},
            "fw": [float(x) for x in sc.fw], "ecc": [float(x) for x in sc.ecc],
@@ -119,6 +122,8 @@ def main(argv=None):
     ap.add_argument("--guard-retries", type=int, default=2, help="how often a refused guard is retried (after --guard-wait seconds) before the run is given up")
     ap.add_argument("--guard-wait", type=float, default=60.0)
     ap.add_argument("--weights", default="uniform", help="capacity model of the scenario (sebs_scenario.build); the default is CAP-U, which a measured run refuses")
+    ap.add_argument("--network-model", choices=("HOP-1", "HOST-1"), default="HOP-1")
+    ap.add_argument("--network-profile", help="local calibration JSON required by HOST-1")
     ap.add_argument("--allow-cap-u", action="store_true", help="allow the uniform-slot model (CAP-U) in a trial run; never for measured runs")
     ap.add_argument("--payload-scale", type=float, default=100.0, help="real bytes on the wire = nominal size / this (default 100; the transfer time stays the nominal Eq. 1-2 time; sensitivity runs use 30 and 10)")
     ap.add_argument("--no-guard", action="store_true", help="skip the check that the Wi-Fi and the laptops are ready (not for measured runs)")

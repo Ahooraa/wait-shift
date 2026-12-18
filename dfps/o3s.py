@@ -13,6 +13,7 @@ import bisect
 import copy
 import heapq
 import time
+from time import perf_counter
 
 import numpy as np
 from .solution import IDLE
@@ -20,37 +21,94 @@ from .solution import IDLE
 from .controllers import (affinity_greedy_placement, affinity_placement_v2, demand_points, kmedian_placement, origin_weights,
                           proportional_counts, queue_aware_placement, faaspr_placement, faaspr_placement_w, placement_cost)
 from .d3 import candidates, kendall_tau_b
+from .dispatchers import transfer_only
 from .traces import function_rates, workflow_rates
 
 
-def clone_score(sim, X, horizon, seed=None, fc=None):
+def clone_score(sim, X, horizon, seed=None, fc=None, *, deadline=None, _sampler=None, _transfer_rows=None, run_adjuster=False):
     """Clone the live system (scenario shared), apply X, run `horizon` s without re-planning; return request-seconds."""
-    h, adj = sim._hash, sim.adjuster
+    if deadline is not None and perf_counter() >= deadline:
+        return None
+    h, adj, events = sim._hash, sim.adjuster, sim.events
     sim._hash, sim.adjuster = None, None
     try:
+        if fc is not None:
+            # Replaced arrivals need no deep copy. Keep the surviving event
+            # order and sequence counter exactly as in the post-copy filter.
+            sim.events = [e for e in events if not (e[2] == "arrive" and e[0] >= sim.now)]
         c = copy.deepcopy(sim, {id(sim.sc): sim.sc})
     finally:
-        sim._hash, sim.adjuster = h, adj
+        sim._hash, sim.adjuster, sim.events = h, adj, events
+    if _sampler is not None:
+        c.exec_sampler = _sampler
+    if run_adjuster:
+        if fc is None or adj is None or not getattr(adj, 'blind', False) or getattr(adj, 'cand_mode', None) != 'nosim':
+            raise ValueError('adjusting forecast requires past-only arrivals and a blind nosim adjuster')
+        fc = tuple(fc)
+        if any(t < sim.now or t >= sim.now + horizon for t, _, _ in fc):
+            raise ValueError('forecast arrivals outside forecast window')
+        c.sc = copy.copy(sim.sc)
+        c.sc.arrivals = sorted([a for a in sim.sc.arrivals if a[0] < sim.now] + list(fc))
+        c.adjuster = copy.deepcopy(adj, {id(sim): c, id(sim.sc): c.sc})
+        c.adjuster._times = c.adjuster._cum = None
+        c.adjuster.sizing_cache = None
+        c.adjuster.placement_policy = None
+        c.adjuster.placement_recorder = None
+    if _transfer_rows is not None:
+        c._forecast_transfer_rows = _transfer_rows
+    return _score_clone(c, X, horizon, seed=seed, fc=fc, deadline=deadline)
+
+
+def _score_clone(c, X, horizon, seed=None, fc=None, *, deadline=None):
+    """Advance an isolated clone on a prepared event list."""
+    if deadline is not None and perf_counter() >= deadline:
+        return None
+    now = c.now
     if seed is not None:
         c.rng = np.random.default_rng(seed)
     if fc is not None:                                    # blind: replace the true upcoming arrivals by the forecast ones
-        c.events = [e for e in c.events if not (e[2] == "arrive" and e[0] >= sim.now)]
         heapq.heapify(c.events)
         for t_, wid, origin in fc:
             c._at(t_, "arrive", wid, origin)
     if X is not None:
+        if deadline is not None and perf_counter() >= deadline:
+            return None
         c.apply_placement(X)
-    end, area, last = sim.now + horizon, 0.0, sim.now
+    end, area, last = now + horizon, 0.0, now
+    processed = 0
     while c.events and c.events[0][0] < end:
+        if deadline is not None:
+            if processed % 256 == 0 and perf_counter() >= deadline:
+                return None
+            processed += 1
         t, _, kind, a, b, cc = heapq.heappop(c.events)
         area += c.active * (t - last)
         last = t
         c.now = t
-        if kind == "adjust":
+        if kind == "adjust" and c.adjuster is None:
             continue
         getattr(c, "_ev_" + kind)(a, b, cc)
     area += c.active * (end - last)
+    if deadline is not None and perf_counter() >= deadline:
+        return None
     return float(area)
+
+
+def clone_scores(sim, layouts, horizon, *, fc, deadline=None):
+    """Score a bank, returning only the completed prefix if a perf_counter deadline expires."""
+    fc = tuple(fc) if fc is not None else None
+    make_sampler = getattr(sim.exec_sampler, "forecast_bank_sampler", None)
+    sampler = None if make_sampler is None else make_sampler()
+    # Clones in this bank all use the same topology and link parameters.
+    transfer_rows = {} if fc is not None and sim.dispatcher is transfer_only else None
+    scores = []
+    for layout in layouts:
+        score = clone_score(sim, layout, horizon, fc=fc, deadline=deadline,
+                            _sampler=sampler, _transfer_rows=transfer_rows)
+        if score is None:
+            break
+        scores.append(score)
+    return scores
 
 
 def backlog_per_function(sim):
@@ -572,12 +630,37 @@ class O3SimAdjuster:
         else:
             self._fc, wf_rate = None, workflow_rates(sim.sc, sim.now, sim.now + self.horizon)
             lam_f = function_rates(sim.sc, sim.now, sim.now + self.horizon)
+        allocator = getattr(self, 'standalone_allocator', None)
+        if allocator is not None:
+            if self.cand_mode != 'nosim':
+                raise ValueError('standalone allocator requires nosim mode')
+            target = np.asarray(allocator(sim), dtype=int)
+            if target.shape != cur.shape or (target < 0).any() or (target @ sim.sc.fw > sim.sc.ecc + 1e-9).any() or (target.sum(axis=0) < 1).any():
+                raise ValueError('invalid standalone placement')
+            return ['keep', 'standalone'], [cur, target], lam_f, 0
         # backlog is sized to clear within clear_s = 120 s regardless of the look-ahead (speed study: H changes only the cost of
         # judging, not how aggressive the busiest-first proposal is; identical to before for H = 120)
+        place = self.place_kwargs(sim)
+        recorder = getattr(self, "placement_recorder", None)
+        if recorder is not None:
+            if self.cand_mode != "nosim" or not self.blind or not place or not place.get("qaware"):
+                raise ValueError("Placement recording requires blind queue-aware placement")
+            actions = []
+            place["actions"] = actions
         bot = None if (self.cand_mode == "concurrency" or self.churn.get("placement") == "faaspr_w") else bottleneck_first_placement(sim, lam_f, self.clear_s, util_cap=self.util_cap, wf_rate=wf_rate,
                                          rng=self.rng if self.churn.get("placement") == "random" else None,
-                                         place=self.place_kwargs(sim), elastic=bool(self.churn.get("elastic")),
+                                         place=place, elastic=bool(self.churn.get("elastic")),
                                          hold_floor=self._floors(sim, lam_f), sizing_cache=self.sizing_cache)
+        if recorder is not None:
+            recorder(sim, cur, bot, wf_rate, lam_f, actions)
+        policy = getattr(self, "placement_policy", None)
+        if policy is not None:
+            if self.cand_mode != "nosim":
+                raise ValueError("A placement policy requires nosim mode")
+            if getattr(policy, "takes_rates", False):
+                bot = policy(sim, bot, wf_rate, lam_f)
+            else:
+                bot = policy(sim, bot)
         if self.cand_mode == "local_sim":
             mu = np.array([f.exec_time for f in sim.sc.functions])
             loc = candidates(cur, lam_f, mu, self.rng, K=self.K)[1:]

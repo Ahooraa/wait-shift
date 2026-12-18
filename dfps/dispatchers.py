@@ -22,10 +22,11 @@ def _plan_tasks(sim, r, choose):
     wf = r.wf
     free = sim.esc - sim.storage_used                       # local copy: storage is reserved task by task inside this plan
     plan = {}
-    h = sim.net.h
     for t in range(wf.n):                                   # tasks are in topological order
         f = wf.ft[t]
-        ks = np.flatnonzero((sim.cnt[f] > 0) & (free >= wf.input_total(t) - 1e-9))
+        input_size = wf.input_total(t)
+        feasible = (sim.cnt[f] > 0) & (free >= input_size - 1e-9)
+        ks = feasible.nonzero()[0]
         if ks.size == 0:
             return None
         if wf.parents[t]:
@@ -34,7 +35,7 @@ def _plan_tasks(sim, r, choose):
             src = [(r.origin, wf.input_size)]
         k = int(choose(sim, f, t, ks, src))
         plan[t] = k
-        free[k] -= wf.input_total(t)
+        free[k] -= input_size
     return plan
 
 
@@ -42,6 +43,18 @@ def _transfer(sim, ks, src):
     """Summed input-state transfer time to each candidate node (DFPS sums the inputs, A-30)."""
     bw, epd, h = sim.net.bw, sim.net.epd, sim.net.h
     return sum(h[s, ks] * (epd + size / bw) for s, size in src)
+
+
+def _cached_transfer(net, ks, src, rows):
+    total = 0
+    for source, size in src:
+        # Preserve the scalar dtype's arithmetic before multiplying by hop counts.
+        key = (source, type(size), size)
+        row = rows.get(key)
+        if row is None:
+            row = rows[key] = net.h[source] * (net.epd + size / net.bw)
+        total = total + row[ks]
+    return total
 
 
 def greedy_eft(sim, r):
@@ -62,8 +75,10 @@ def transfer_only(sim, r):
     """Objective alignment, deterministic part only (2026-11-04): each task goes to the feasible node with the smallest summed input-transfer
     time from its parents' planned nodes (the origin for a root); ties (common: equal hop counts) broken by FST. No wait term is optimised,
     on the reading that the planning-time wait estimate carries little information and the mover handles waits."""
+    rows = getattr(sim, "_forecast_transfer_rows", None)
+
     def choose(sim, f, t, ks, src):
-        d = _transfer(sim, ks, src)
+        d = _transfer(sim, ks, src) if rows is None else _cached_transfer(sim.net, ks, src, rows)
         return ks[int(np.lexsort((sim.fst_vec(f)[ks], d))[0])]
     return _plan_tasks(sim, r, choose)
 

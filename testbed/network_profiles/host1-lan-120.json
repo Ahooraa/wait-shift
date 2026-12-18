@@ -1,0 +1,5 @@
+{
+  "local_mb_s": 2000.0,
+  "remote_mb_s": 120.0,
+  "description": "HOST-1 rounded memory and wired per-hop rates; MB denotes 1,000,000 bytes"
+}

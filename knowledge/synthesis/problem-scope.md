@@ -120,6 +120,10 @@ keeps changing how many containers each function gets under a changing workload.
 - **Primary:** P99 end-to-end workflow completion latency.
 - **Reported alongside, not optimised directly:** reconfiguration cost (cold starts, bytes re-transferred).
 
+### Graph and Set Transformer studies (1 Dec 2026)
+
+The two optimization objectives are **P99 workflow makespan from request arrival to completion** in seconds and **nominal state MB transferred between different physical hosts per completed workflow**. Under HOST-1, use the cross-host counter. Include workflow input transfers, intermediate handoffs and state retransmitted by moves or reroutes when the source and destination reside on different physical hosts. Track transfers between logical nodes on the same host as a diagnostic only. Use matching arrivals, service draws and completion requirements. Save mean makespan for diagnosis only. A joint improvement requires both primary metrics to decrease for the same matched comparison. Report trade-offs and incomplete runs separately. Freeze thresholds for material improvement and repeatability before inspecting new outcomes.
+
 ## 7. Out of scope
 - Designing the autoscaler, or deciding total system capacity.
 - Live migration (moving a container with its in-memory state) -- functions are stateless; relocation is a

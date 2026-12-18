@@ -35,7 +35,7 @@ import sys
 import time
 from pathlib import Path
 
-VERSION = 2          # 2: resource accounting (acc in status; reloc counters)
+VERSION = 3          # 3: same-host and cross-host transfer accounting
 PREWARM = 4                    # connections opened to every other agent at configure time
 HDR = struct.Struct("!I")
 MAX_HDR = 1 << 20
@@ -86,7 +86,8 @@ class Agent:
         self.seq, self.log_f, self.log_path = 0, None, log_path
         self.late = []
         self.counters = {"tasks": 0, "cold_starts": 0, "sent_bytes": 0, "recv_bytes": 0, "sent_transfers": 0, "recv_transfers": 0, "peer_connections": 0,
-                         "sent_mb": 0.0, "reloc_sent_transfers": 0, "reloc_sent_mb": 0.0, "reloc_sent_bytes": 0}
+                         "sent_mb": 0.0, "same_host_mb": 0.0, "cross_host_mb": 0.0,
+                         "reloc_sent_transfers": 0, "reloc_sent_mb": 0.0, "reloc_sent_bytes": 0}
         self.ctl = None
         self._acc_reset()
         self.pool = {}                  # (host, port) -> idle peer connections, reused: a new connection costs a handshake, and on Wi-Fi a lost SYN a 1 s stall
@@ -344,6 +345,8 @@ class Agent:
                 self.counters["sent_bytes"] += nbytes
             self.counters["sent_transfers"] += 1
             self.counters["sent_mb"] += size                      # every state moved (workflow data flow and relocations), nominal MB
+            if src != dst:
+                self.counters["same_host_mb" if local else "cross_host_mb"] += size
             if m.get("reloc"):                                   # a relocated request's input state (the hub marks it): nominal MB and real bytes
                 self.counters["reloc_sent_transfers"] += 1
                 self.counters["reloc_sent_mb"] += size

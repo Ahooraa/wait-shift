@@ -2,12 +2,25 @@
 title: "Wiki Log"
 type: synthesis
 created: 2026-04-15
-updated: 2026-04-15
+updated: 2026-12-17
 status: review
 author: llm
 ---
 
 # Wiki-Log
+
+## [2026-12-15] preflight | Block SA surrogate
+- Inventoried 96 MapReduce training states across 24 source rows. Running and proposed layouts are stored separately. Required mover, redirect, queue-history and placement-persistence features are absent from saved snapshots.
+- Six matched repeatability replays on three states gave identical P99 and event hashes. This checks deterministic replay with fixed service draws only. Stage 0 remains on hold, with no expanded bank or training. See [[block-sa-surrogate-test]].
+
+## [2026-11-29] train | Closed-loop Graph–Set F7 router
+- Registered a training-only objective using the eight preselected states and 24 full-run candidate outcomes from seeds 1303–1304; evaluation traces remain unopened.
+- Added `testbed/diag/train_graph_set_f7_router_v2.py`; the pilot minimizes predicted equal-weight relative log mean/P99 latency, with pairwise ranking loss and no F7-router fallback.
+- The checkpoint and in-sample fit report are local, ignored research outputs; no evaluation was run.
+- Added a versioned `latency` ranking mode to the router so the new checkpoint's runtime rule matches its training target; the original v1 `joint_win` mode remains the default.
+- Registered a fresh matched comparison and reserved evaluation seeds 1305–1306 by metadata-only scan (1,200 archived result metadata rows and 11 manifests); no evaluation outcomes were read for selection.
+- Evaluation design: ML and MapReduce, nominal ρ=0.5 uncapped, ten nodes, CAP-W2 rounded, HOST-1; original F7 versus the frozen v2 router, with all other F7 mechanisms held fixed.
+- Completed all 8 matched cells with matching arrival/layout hashes, full completion and zero no-destination decisions. The closed-loop router still regressed: pooled per-seed mean/P99 were 5.08/11.44 s vs F7 1.17/4.37 s on ML, and 8.15/14.14 s vs F7 1.38/3.43 s on MapReduce. Moved requests rose sharply; seeds 1305–1306 are consumed and will not be tuned against.
 
 ## [2026-04-15] meta | Projekt initialisiert
 - Ordnerstruktur angelegt
@@ -1063,3 +1076,2084 @@ author: llm
 
 ## [2026-11-17] run | user | CLU Stage 2 finished and analysed (R5-R7)
 - 69 of 69 cells done 02:13 (0 failures, no cell stopped; the 8 restarted cells took 28-42 min). Readings R5-R7 by `output/data-analysis/clu_readings_s2.py`, written into [[clusterless-baseline]] ("Stage 2 results"). P99 ratio CLU / F6: node count 2.36 / 2.45 / 2.67 at 10 / 20 / 40 nodes, cold start 3.40 / 8.32 / 20.31 at 2 / 5 / 10 s, 1000Genome 1.36 [1.10, 1.67]; F6 lowest in 29 of 36 node-count cells and 32 of 36 cold-start cells; CLU lowest in 3 (node count, 1 per size) and 4 (cold start: 3 ML cells at 2 s, 1 at 5 s); 1000Genome B* 6, F6 3, CLU 0. Against B* CLU is lower at 20 and 40 nodes (0.59, 0.43), against Heu and RL intervals contain 1 except 1000Genome vs Heu (0.60). CLU's plan time does not grow with the node count (median 0.8-1.0 ms). CLU does not choose cold scaling less often when it costs more; MapReduce misses every deadline at 5 and 10 s (P99 578 and 1,634 s).
+
+## [2026-11-17] plan | user | Learned placement engine (HSP) designed; headroom diagnosis D0 registered
+- Supervisor's advice after the F6 results: bring the method closer to the thesis title (hierarchical graph transformer + set transformer). User decision: placement first, then sizing (B). Design written in [[learned-placement-engine]]: the engine replaces only F6's placement step (sizing, change limit, dispatcher, mover, late binding stay), stages mapped to the proposal (graph + container sets, hierarchical heterogeneous graph transformer, set transformer, fusion, pointer head), imitation of F6 then RL fine-tuning with `clone_score`, training seeds disjoint from 1-10. D0 (48 simulator runs, seeds 1-3, live cell and load 0.7): look-ahead search over placements (`orc_place`) and over counts (`orc_size`) against `frozen6`, with a decision rule fixed in advance. Nothing implemented or run.
+
+## [2026-11-18] experiment | D0 decision and F6 recorder pilot
+- [[learned-placement-engine]] records the D0 placement decision and the verified training-only recorder pilot.
+
+## [2026-11-18] experiment | Offline placement imitation pilot
+- [[learned-placement-engine]] records the frozen pilot budget, host-selection accuracy, feasible-layout checks, and unchanged-layout breakdown.
+
+## [2026-11-18] experiment | Expanded latency-guided placement pilot
+- [[learned-placement-engine]] records 12 trajectories, the forecast-rollout training design, and the validation result against F6.
+
+## [2026-11-18] experiment | Structured placement search pilot
+- [[learned-placement-engine]] records the paired comparison with small swaps and the decision to defer retraining.
+
+## [2026-11-18] experiment | Forecast versus true arrivals on D0 cells
+- [[learned-placement-engine]] records the matched candidate scores and four full-simulator replays for ML and MapReduce.
+
+## [2026-11-18] experiment | Four-workflow closed-loop placement pilot
+- [[learned-placement-engine]] records the forecast-label training split and the eight exact F6 matches in closed-loop evaluation.
+
+## [2026-11-18] experiment | Adaptive past-only placement search
+- [[learned-placement-engine]] records all eight fresh-to-search validation runs and the paired changes in latency and decision time.
+
+## [2026-11-18] experiment | Adaptive-search pairwise ranker
+- [[learned-placement-engine]] records the verified teacher trajectories and eight separate-seed validation pairs.
+
+## [2026-11-18] experiment | Frozen ranker candidate audit
+- [[learned-placement-engine]] records four verified replays and 57 missed forecast-cost opportunities.
+
+## [2026-11-18] experiment | Mixed-state ranking pilot
+- [[learned-placement-engine]] records the new fallback-state labels, failed validation gate and imbalance between positive and negative candidate pairs.
+
+## [2026-11-18] experiment | Class-balanced F6-relative ranking
+- [[learned-placement-engine]] records equal training weights and the recall and false-positive results.
+
+## [2026-11-18] experiment | Within-list best/worst ranking
+- [[learned-placement-engine]] records the extreme-pair training results and unchanged F6 selections.
+
+## [2026-11-18] experiment | Exact forecast scoring speed-up
+- [[learned-placement-engine]] records paired score equivalence and the end-to-end hybrid replay.
+
+## [2026-11-18] experiment | Exact late-binding optimization
+- [[learned-placement-engine]] records 20 identical candidate scores, two matching full replays and the paired forecast timing.
+
+## [2026-11-18] experiment | Forecast arrival-planning profile
+- [[learned-placement-engine]] records the caller-level planning breakdown and exact score agreement across four forecast banks.
+
+## [2026-11-18] experiment | Fixed forecast transfer costs
+- [[learned-placement-engine]] records bank-local transfer reuse, paired timing and exact agreement for two full forecast searches.
+
+## [2026-11-18] experiment | Per-task storage feasibility
+- [[learned-placement-engine]] records paired scoring time and exact score, winner and full-search replay agreement.
+
+## [2026-11-18] experiment | Two-second forecast decision budget
+- [[learned-placement-engine]] records four closed-loop runs, the failed P99 retention gate and observed deadline overshoot.
+
+## [2026-11-18] experiment | Shorter forecast horizons
+- [[learned-placement-engine]] records exact candidate-list replay and the 10 s horizon passing the two-second MapReduce proxy gate.
+
+## [2026-11-18] experiment | Ten-second budgeted forecasting in the full simulator
+- [[learned-placement-engine]] records all four paired cases, retained latency gains and measured timing overruns.
+
+## [2026-11-18] experiment | Frozen ten-second policy on fresh seeds
+- [[learned-placement-engine]] records the frozen configuration, six paired validations, the passed P99 gate and decision-time overruns.
+
+## [2026-11-18] experiment | Frozen ten-second policy at higher simulator loads
+- [[learned-placement-engine]] records 12 paired high-load runs, the missed P99 threshold at both loads, and the decline in forecast comparison coverage.
+
+## [2026-11-18] experiment | Unbounded scoring of high-load candidate lists
+- [[learned-placement-engine]] records 12 exact replays, material gains missed under budget and full-list scoring latency.
+
+## [2026-11-18] experiment | Five-second budget on high-load MapReduce
+- [[learned-placement-engine]] records three matched full-simulator runs. Greater candidate coverage improved P50 in aggregate, and the five-second arm missed the P99 gate.
+
+## [2026-11-18] experiment | Trace diagnosis of MapReduce seed 212
+- [[learned-placement-engine]] records three exact replays and identifies split and shuffle queueing in the burst cohort as the source of the longer-budget tail regression.
+
+## [2026-11-18] experiment | Queue- and concentration-aware forecast distillation
+- [[learned-placement-engine]] records six exact data replays, a failed frozen-selector gate and the separate ordering and F6 acceptance audit.
+
+## [2026-11-18] experiment | Split and shuffle queue-delay labels
+- [[learned-placement-engine]] records four completed fits on the five MapReduce trajectories and the held-out comparison against the feature-only selector.
+
+## [2026-11-18] experiment | Frozen transformer shortlist audit
+- [[learned-placement-engine]] records top-two recovery, the feature-only comparison and the F6 fallback audit.
+
+## [2026-11-18] experiment | Mixed feature and transformer shortlist
+- [[learned-placement-engine]] records the equal-size comparison on 32 MapReduce lists and the missed improvement criterion.
+
+## [2026-11-18] experiment | Transformer for the second shortlist slot
+- [[learned-placement-engine]] records the frozen second-slot training, fresh-list comparison and narrow pooled advantage.
+
+## [2026-11-18] experiment | Equal-time verification of frozen second-slot shortlists
+- [[learned-placement-engine]] records exact replays, completion coverage and a narrow reversal of the offline transformer advantage.
+
+## [2026-11-18] experiment | Seed-219 second-slot ranking miss
+- [[learned-placement-engine]] records the skipped repack, split and shuffle waits, sparse training coverage and sensitivity to the flagged decision.
+
+## [2026-11-18] experiment | Stage-trade-off training for the second-slot transformer
+- [[learned-placement-engine]] records 64 additional training lists, fresh validation recovery and the failed advancement gate.
+
+## [2026-11-18] experiment | Joint split and shuffle placement candidate
+- [[learned-placement-engine]] records 32 fresh candidate lists, separate stage waits and the missed dual-relief coverage threshold.
+
+## [2026-11-18] experiment | Shuffle-routing audit for joint placement
+- [[learned-placement-engine]] records 64 exact forecast replays, shifts in initial shuffle destinations and mismatches between proxy and observed concentration.
+
+## [2026-11-19] experiment | Routing-aware joint placement candidate
+- [[learned-placement-engine]] records 32 fresh forecasts, improved split waits, mixed shuffle waits and the missed dual-relief coverage gate.
+
+## [2026-11-19] experiment | Separate shuffle-wait acceptance check
+- [[learned-placement-engine]] records the split gain retained under two shuffle references on the existing routing-aware forecast lists.
+
+## [2026-11-19] experiment | Central graph-and-set shortlist comparison
+- [[learned-placement-engine]] records four fresh paired cells against F6 and feature-only, and the gate passing narrowly on pooled P99 and selector timing.
+
+## [2026-11-19] experiment | Fresh-seed central shortlist repetition
+- [[learned-placement-engine]] records 24 frozen-policy runs, lower pooled P99 and failed workload-consistency and decision-time checks.
+
+## [2026-11-19] experiment | Frozen ML and MapReduce tail contrasts
+- [[learned-placement-engine]] records four exact replays, matched-tail queue contributions and original decision timings.
+
+## [2026-11-19] experiment | Common-state placement counterfactuals
+- [[learned-placement-engine]] records identical choices near both bursts and smaller effects from branching only at the first divergence.
+
+## [2026-11-19] experiment | Three-decision placement-history branches
+- [[learned-placement-engine]] records reproduction of the full ML burst gap and reversal of the MapReduce gap under the early intervention.
+
+## [2026-11-19] experiment | Common-state pre-burst MapReduce block
+- [[learned-placement-engine]] records a three-decision branch with a small P99 gain and opposite changes in split and shuffle wait.
+
+## [2026-11-19] decision | Match offline supervision to the re-layout interval
+- [[learned-placement-engine]] closes the seed-level diagnosis and records one matched horizon comparison with a fixed stopping rule.
+
+## [2026-11-19] experiment | Matched 10 s and 60 s shortlist training
+- [[learned-placement-engine]] records 32 development runs. The separate 60 s model met the online timing and completion criteria and missed both P99 criteria. The shortlist study closed at its registered stop.
+
+## [2026-11-19] plan | Direct graph-and-set placement edits
+- [[learned-placement-engine]] registers a 16-run pilot comparing direct atomic exchanges against F6 and feature-only policies with and without online verification.
+
+## [2026-11-19] experiment | Direct graph-and-set placement edits
+- [[learned-placement-engine]] records a passed development gate on four seed–workload pairs, with lower paired P99 against the same-action control and 45.4 ms P99 re-layout time.
+
+## [2026-11-19] plan | Replicate frozen direct placement on new workflows and higher load
+- [[learned-placement-engine]] registers 48 development runs across six workload and load settings with fixed policies, paired arrivals and the original pilot gate.
+
+## [2026-11-19] experiment | Frozen direct placement replication
+- [[learned-placement-engine]] records all 48 runs, four-machine reproducibility checks and a missed incremental P99 criterion against the same-action feature control.
+
+## [2026-11-19] plan | Frozen direct placement across cluster sizes
+- [[learned-placement-engine]] registers 36 development runs at 10, 20 and 40 nodes with frozen policies and a fixed decision rule for the larger cells.
+
+## [2026-11-19] experiment | Frozen direct placement across cluster sizes
+- [[learned-placement-engine]] records all 36 runs and a missed P99 criterion at 20–40 nodes. The single-exchange design closed under the registered stop rule.
+
+## [2026-11-19] plan | Sequential placement exchanges with frozen scorers
+- [[learned-placement-engine]] registers a 16-run pilot with up to three sequential exchanges and matched feature-only and single-exchange controls.
+
+## [2026-11-19] experiment | Sequential placement exchanges with frozen scorers
+- [[learned-placement-engine]] records 16 completed runs and worse P99 than the one-exchange policy when the frozen scorer is applied repeatedly.
+
+## [2026-11-19] plan | Verify complete layouts along a placement edit sequence
+- [[learned-placement-engine]] registers a development comparison of zero- through three-edit layouts using the fixed short online forecast budget.
+
+## [2026-11-19] experiment | Verify complete layouts along a placement edit sequence
+- [[learned-placement-engine]] records 16 completed runs, a passed development P99 gate, and a re-layout P99 above two seconds with online verification.
+
+## [2026-11-19] plan | Learn to score complete layouts without online forecasts
+- [[learned-placement-engine]] registers matched graph-and-set and feature-only scorers trained on the verified sequence layouts and evaluated on fresh development seeds.
+
+## [2026-11-20] experiment | Learn to score complete layouts without online forecasts
+- [[learned-placement-engine]] records the 16 fresh runs and eight exact replays. The graph-and-set scorer met the timing target and missed the P99 target versus verified scoring.
+
+## [2026-11-20] plan | Test confidence-triggered whole-layout verification
+- [[learned-placement-engine]] registers a frozen margin rule, matched random-deferral baseline, and a conditional closed-loop test.
+
+## [2026-11-20] experiment | Test confidence-triggered whole-layout verification
+- [[learned-placement-engine]] records a frozen confidence rule that captured most forecast regret while deferring on 39/49 decisions and missing three of eight material errors. The conditional simulator runs were skipped under the registered stop.
+
+## [2026-11-20] plan | Compare placement-sequence generation with a common verifier
+- [[learned-placement-engine]] registers 12 paired runs and four same-state replays comparing frozen graph-and-set and feature-only sequence generators.
+
+## [2026-11-20] experiment | Compare placement-sequence generation with a common verifier
+- [[learned-placement-engine]] records 12 paired runs and 16 same-state comparisons, with the graph-and-set generator missing the primary P99 gate.
+
+## [2026-11-20] plan | Score and solve a complete bottleneck replica placement
+- [[learned-placement-engine]] registers a frozen graph-and-set pointer with a common capacity-constrained solver and feature-only comparator.
+
+## [2026-11-20] experiment | Score and solve a complete bottleneck replica placement
+- [[learned-placement-engine]] records feasible all-replica allocations and a missed latency gate on 12 fresh runs.
+
+## [2026-11-20] plan | Check forecast headroom of complete bottleneck allocations
+- [[learned-placement-engine]] registers a 16-state matched-layout diagnostic with complete forecasts for equal-size candidate families.
+
+## [2026-11-20] experiment | Check forecast headroom of complete bottleneck allocations
+- [[learned-placement-engine]] records 91 full forecasts on 16 matched states, plus a missed headroom gate for the tested all-replica packing proposals.
+
+## [2026-11-20] plan | Isolate root routing with matched F6 placement
+- [[learned-placement-engine]] registers 12 simulations with frozen placement replays and a slow-request queue audit for idle replica availability.
+
+## [2026-11-20] experiment | Isolate root routing with matched F6 placement
+- [[learned-placement-engine]] records a 41.67% paired P99 reduction and idle eligible replicas elsewhere in nearly every sampled baseline root wait in the matched tail cohort.
+
+## [2026-11-20] plan | Add FROZEN-7 and test normal adaptive operation
+- [[learned-placement-engine]] registers a separate F7 controller and 16 development runs, with a shared router for subsequent learned placement comparisons.
+
+## [2026-11-20] experiment | Add FROZEN-7 and test normal adaptive operation
+- [[learned-placement-engine]] records 16 completed adaptive runs and a passed development gate. F7 is the shared routing and placement reference for the proposal-aligned study.
+
+## [2026-11-20] plan | Measure placement headroom under F7 root routing
+- [[learned-placement-engine]] registers forecast-guided F7 placement on eight development pairs with matched replica counts and full-run makespan measurements.
+
+## [2026-11-20] experiment | Measure placement headroom under F7 root routing
+- [[learned-placement-engine]] records 16 matched runs and 768 forecasts. MapReduce retained 5.83% P99 headroom, while the pooled 1.59% improvement missed the training gate.
+
+## [2026-11-20] plan | Reduce inter-node state while preserving F7 latency
+- [[learned-placement-engine]] registers a 12-run transfer-first placement search on Video and ExCamera, with fixed latency and completion criteria for considering training.
+
+## [2026-11-20] experiment | Reduce inter-node state while preserving F7 latency
+- [[learned-placement-engine]] records an 8.01% ExCamera reduction across three seeds, increased Video transfers and a missed training threshold on both workloads.
+
+## [2026-11-20] plan | Jointly place a producer and consumer in ExCamera
+- [[learned-placement-engine]] registers traffic attribution to select one pair and six fresh runs of a feasible joint allocator under F7.
+
+## [2026-11-20] experiment | Jointly place a producer and consumer in ExCamera
+- [[learned-placement-engine]] records 1.04% lower total state MB per request and increased traffic on the selected encode-to-reencode edge. The training criterion was missed.
+
+## [2026-11-20] plan | Attribute remote ExCamera handoffs and isolate a locality preference
+- [[learned-placement-engine]] registers a fixed-layout reencode routing diagnostic and categorizes remote handoffs by eligibility and local replica state.
+
+## [2026-11-20] experiment | Attribute remote ExCamera handoffs and isolate a locality preference
+- [[learned-placement-engine]] records 96.5% of target remote handoffs with a busy local replica and a 21.98% reduction in total state with a fixed-layout local-first counterfactual.
+
+## [2026-11-20] plan | Host-aware transfer timing and accounting
+- [[learned-placement-engine]] registers a measured HOST-1 network model and distinct same-host and cross-host transfer metrics.
+
+## [2026-11-20] implementation | Host-aware transfer timing and accounting
+- [[learned-placement-engine]] records preliminary four-laptop HOST-1 calibration, host-aware metrics and seven simulator smoke runs. RL performance and physical transfer calibration remain open.
+## [2026-11-20] configuration | HOST-1 wired-rate profile
+- Added a reusable HOST-1 profile with 2,000 MB/s same-host and 120 MB/s per-hop cross-host rates, as chosen by the researcher; see [[learned-placement-engine]].
+- The cross-host value is rounded from a two-machine wired TCP measurement; the existing model retains hop scaling and does not model link contention.
+
+## [2026-11-21] experiment | Required-replica destination opportunity
+- [[learned-placement-engine]] records the preregistered eight-cell/four-arm HOST-1 pilot and saved-state addition audit.
+- All 32 full simulations completed. Fixed retained replicas and exact removals left no feasible single move or pair swap among additions in any tested first-re-layout state. All alternatives exactly reproduce F7.
+- Destination-only training is unsupported by this restricted action space. Joint retention and destination selection under a matched change budget is a proposed next test.
+
+## [2026-11-21] experiment | Joint retention and placement
+- [[learned-placement-engine]] registers and reports 32 HOST-1 development simulations, with exact first-decision function and reconfiguration counts matched to F7.
+- All 24 alternative proposals differ from F7, all solver calls are optimal for their linear surrogate, and all requests complete. Video traffic rises; ML locality improves two seeds and harms two.
+- The three/four-seed opportunity gate is not reached. The feasible action space is usable, while the tested scores are unreliable outcome labels. No training or policy adoption.
+
+## [2026-11-21] experiment | Routing-aware ML forecast discrimination
+- [[learned-placement-engine]] registers and reports four exact baseline replays and 32 forecasts of saved joint-retention layouts.
+- Past-only forecasts predict traffic savings for every candidate: six correct reductions and six harmful false acceptances. Actual-arrival hindsight forecasts have the same classification errors.
+- Future-controller and horizon differences remain unresolved. These scores are unsupported as full-run improvement labels; no training or adoption.
+
+## [2026-11-21] experiment | Matched forecast window and mover ablation
+- [[learned-placement-engine]] registers and reports sixteen verified full replays and sixteen mover-disabled [12,72) branches.
+- Actual-arrival forecasts exactly reproduce cross-host volume in the matched mover-disabled windows. Enabling the mover has zero cross-host effect in all sixteen cases, with small same-host effects in two branches.
+- Early savings coexist with full measured-run regressions on ML seeds 413/415. Different horizons and warm-up boundaries qualify the previous forecast-failure interpretation; no training or adoption.
+
+## [2026-11-21] experiment | Measured-time ML traffic and layout timeline
+- [[learned-placement-engine]] records sixteen exact replays with 4-second measurement bins, 60-second summaries and layout/queue snapshots.
+- Locality seed 413 crosses into cumulative traffic excess in 92–96 s without any later applied layout. Seed 415 crosses in 76–80 s following a small 72 s change.
+- Ordinary generate-to-train handoffs account for nearly all excess; higher-demand intervals coincide with large losses. Early savings persist over 60–72 s, so warm-up exclusion alone does not explain reversal.
+- No causal load claim, training or policy adoption. Controlled demand under fixed allocations is a proposed next test.
+
+## [2026-11-21] experiment | Fixed ML allocations under controlled demand
+- [[learned-placement-engine]] registers and reports sixteen simulations of four paired F7/locality allocations under low and high trace-shaped demand.
+- The same layouts, replica counts and capacity weights remain fixed across levels; each within-level pair shares exact arrivals and keyed task durations. All measured requests complete.
+- Locality's per-request cross-host advantage reverses on seeds 412 and 413 when demand increases; 414 continues to favor locality and 415 continues to favor F7. High-load regressions are dominated by workflow handoffs.
+- Fixed initially idle layouts, disabled re-layout, different keyed durations across demand levels and the 450 tasks/s simulator peak limit direct claims about the original live setup. No training or adoption.
+
+## [2026-11-21] experiment | Full-run placement outcome dataset
+- [[learned-placement-engine]] registers and reports 72 development conditions and 268 complete simulator outcomes for ML, MapReduce, Video and ExCamera at three demand levels.
+- Inputs contain only current/past observations and nominal duration estimates; outcomes and future-derived provenance are in separate files, with checksums and grouped train/validation traces. All independent integrity checks passed.
+- Validation was adaptively expanded by development seeds 425–426 after observing imbalance on 424; it remains exploratory. Across 196 non-F7 alternatives, cross-host savings occur only in ML and ExCamera; Video/MapReduce candidate diversity remains a material limitation.
+- Simulations used all four laptops and cross-machine deterministic comparisons passed. No model training, checkpoint change, formal evaluation, commit or push.
+
+## [2026-11-21] experiment | Joint locality candidates and complete-layout inputs
+- [[learned-placement-engine]] records 18 matched training-only Video/MapReduce conditions, 46 complete new candidate runs and separate input/outcome files.
+- Cross-host volume is lower for 15/24 Video and 10/22 MapReduce candidates; 15 and 8 respectively keep both mean and P99 within 2% of F7. The condition-level 9/9 and 6/9 counts are hindsight and development-only.
+- Twenty-six of 72 solver attempts did not prove optimal within the registered search limits. Offline generation time is excluded from makespans.
+- Added a candidate/history adapter and an untrained graph-and-set scorer; input, permutation, gradient, optimizer, cross-machine and dataset-integrity checks passed. Original dataset and frozen encoder checkpoint checksums remain unchanged. No training, formal evaluation, policy adoption, commit or push.
+## [2026-11-21] experiment | Locality scorer development folds
+- Registered and ran a three-trace held-out comparison of separate graph-and-set and feature-only locality scorers; results and limitations recorded in [[learned-placement-engine]].
+- Kept existing checkpoints and validation traces unchanged; reproduced the saved fold predictions and kept formal evaluation on hold.
+## [2026-11-21] analysis | Locality scorer prediction review
+- Inspected held-out MapReduce ridge predictions and all graph-and-set traffic-increase selections; recorded the model-specific contributions, absolute traffic changes and remaining causal uncertainty in [[learned-placement-engine]].
+## [2026-11-21] experiment | Mixed locality targets and initial interval
+- Replayed 64 matched first-placement intervals and compared relative, mixed and initial-interval targets on trace-separated development folds; recorded results and limitations in [[learned-placement-engine]].
+## [2026-11-21] analysis | Placement traffic reversals
+- Replayed three paired development cases and recorded cross-host transfers and placement timelines in [[learned-placement-engine]], with event and accounting checks.
+## [2026-11-21] experiment | Video re-layout counterfactual
+- Suppressed the 72 s decision on matched F7 and candidate trajectories; recorded the count-change amendment, verified control replays and results in [[learned-placement-engine]].
+## [2026-11-21] analysis | Video producer–consumer trace
+- Traced the matched Video 422 F7 and locality layouts by workflow edge, logical node and host; reconciled transfer categories and recorded latency limitations in [[learned-placement-engine]].
+## [2026-11-21] analysis | Matched slow Video requests
+- Matched all Video 422 requests and compared decode waits, parallel analyse completion and sampled execution for the slowest request union; recorded evidence and limits in [[learned-placement-engine]].
+## [2026-11-21] analysis | Video decode idle alternatives
+- Replayed Video 422 and recorded decode queue and idle-capacity snapshots at first enqueue for all measured requests, including the 29 slow matched requests; findings and limits are in [[learned-placement-engine]].
+## [2026-11-21] experiment | Video decode placement and count sensitivity
+- Tested node/host count-preserving decode placement and separate transient/sustained decode-count interventions on three development traces, documenting timing, reconfiguration confounds and results in [[learned-placement-engine]].
+## [2026-11-21] analysis | Video 423 decode and analyse queues
+- Replayed matched F7 and sustained +2 development trajectories, traced sampled queues and paired waits, and documented the bottleneck shift and confounds in [[learned-placement-engine]].
+## [2026-11-21] experiment | Temporary Video decode capacity
+- Measured spare CAP-W2 capacity and tested a corrected temporary decode/summarize exchange without reducing analyse counts; documented the invalid first trial, oracle limitation and results in [[learned-placement-engine]].
+## [2026-11-21] experiment | Video joint queue-pressure and locality placement
+- Registered an exploratory HOST-1 comparison on Video development seeds 421–423: F7, queue-only, locality-only and equal-weight joint queue/locality placement.
+- Per-function replica counts follow F7 at every scheduled re-layout; candidates use only current queues, nominal busy work and past-only workflow rates.
+- Full-run outcomes will include makespan, completion, decode/analyse waits, all three transfer categories and relocated MB.
+- No training, checkpoint updates or formal evaluation.
+
+## [2026-11-21] result | Video joint queue-pressure and locality placement
+- Completed 12 matched HOST-1 simulations; all requests completed and F7 controls reproduced saved hashes and metrics.
+- The joint policy had paired geometric-mean changes of +0.01% mean and −0.05% P99 across three development seeds; queue-only and locality-only were similarly inconclusive.
+- Joint/locality objectives shifted task waits and transfer categories, and applied substantially more layouts/cold starts than F7; the independent-replica-share locality proxy did not predict actual routed traffic.
+- Added the per-seed results and limits to [[learned-placement-engine]].
+
+## [2026-11-24] experiment | Online placement retention and shared fill
+- Registered and ran F7, greedy, original graph/set and retention/locality graph/set development comparisons on Video and MapReduce; documented results and count-matching limitation in [[learned-placement-engine]].
+
+## [2026-11-24] experiment | HOST-1 model and independent baselines
+- Compared graph/set placement, F7, Heu, CLU and RL on matched Video and MapReduce development traces; recorded completion, latency and transfer results in [[learned-placement-engine]].
+
+## [2026-11-25] experiment | ML and ExCamera distributed baseline comparison
+- Reconnected all four devices and ran matched ML and ExCamera comparisons; documented the graph/set decoder fallback on every decision in [[learned-placement-engine]].
+
+## [2026-11-25] experiment | Bounded graph/set packing repair
+- Added a two-replica packing exchange with a fixed 500-state search budget, exact layout validation, and feasible-layout fallback with per-function shortfall reporting.
+- Unit tests passed. The same-seed ML replay remained on fallback at all decisions; the repair search raised mean decision time without changing latency.
+- An integer feasibility check showed that all four ML/ExCamera requested-count vectors on seeds 445–446 cannot be packed under current rounded weights and node capacities. Recorded the diagnostic and its scope in [[learned-placement-engine]].
+
+## [2026-11-25] experiment | Placement count reconciliation
+- Added a cached integer placement adapter that maximizes feasible requested replicas, breaks ties by normalized per-function shortfall, and records every reduction.
+- Replayed ML and ExCamera seeds 445–446 with the frozen graph/set model. All four completed; the ExCamera collapse disappeared, while ML stayed close to but slightly behind F7 and cross-host traffic remained higher.
+- Logged feasible counts, solver fallback frequency, placement time and limitations in [[learned-placement-engine]].
+- Replayed MapReduce and Video seeds 445–446: all target counts were already feasible, so reconciliation was a no-op and reproduced previous graph/set hashes and latency exactly. Recorded the cross-host traffic gap separately.
+
+## [2026-11-25] registration | Graph/set placement sensitivity
+- Registered matched F7 and frozen graph/set sensitivity runs for load, node count and cold-start duration, on fresh development seeds 447–448, HOST-1 and CAP-W2.
+- State transfer categories are measured outcomes in every cell; the state sizes themselves are not scaled. No training or held-out seeds.
+
+## [2026-11-25] result | Graph/set placement sensitivity
+- Completed and audited 144 matched simulator runs over 72 cells; all requests completed, pair arrival/layout/checkpoint/scenario checks passed.
+- Graph/set improved mean and P99 versus F7 across all four apps at ρ=0.7 and 0.9, but MapReduce P99 was 58.6%/58.9% worse at 20/40 nodes; two-seed results remain descriptive.
+- Recorded cross-host traffic, cold starts, count reductions, fallback and repair outcomes, including a large n40 ExCamera cold-start spread (1,221 vs 15 by seed).
+- Detailed latency and transfer tables are in output/data-analysis/hsp-transformer-sensitivity/; placement wall-time comparisons are qualified because a leftover hub-only dispatcher overlapped some distributed work.
+- Added the full results summary and limits to [[learned-placement-engine]].
+
+## [2026-11-25] registration | Stable queue-aware graph/set allocator
+- Registered a controlled five-cell development comparison against saved F7 results, keeping F7 sizing, routing, mover, arrivals, HOST-1 and CAP-W2 fixed.
+- Fixed variant: deterministic optimal count reconciliation, retention-first placement, normalized marginal queue-work relief, and bounded repair. Parameters and integrity/stop criteria are recorded in [[learned-placement-engine]].
+
+## [2026-11-25] result | Stable queue-aware graph/set allocator
+- All five regression cells completed with zero unfinished requests; F7 pairing hashes matched. One ExCamera cell repeated with identical event hash and metrics.
+- P99 remained worse than F7 in all five cells. Mean improved only on MapReduce n=40 seed 447; ExCamera cold starts dropped sharply, but cross-host traffic and decision latency were high.
+- A bounded repair fallback accumulated 2,069 states and reached 7.44 s at one ExCamera decision. Per-request queue decomposition for this variant was not captured; recorded the limitation and stopped expansion in [[learned-placement-engine]].
+
+## [2026-11-25] registration | ExCamera queue trace with global repair budget
+- Changed the stable allocator's 500-state repair budget from per-attempt to per-re-layout decision.
+- Registered instrumented ExCamera replays on the two existing n=40 development seeds before any further F7 comparison. Fixed all other inputs and policy parameters; report queue, cold-overlap, transfer, reconfiguration and decision-time traces.
+
+## [2026-11-25] result | ExCamera queue trace with global repair budget
+- Both plain/traced replays completed and matched event hashes; repair states were capped at 500 per re-layout. Fallback occurred 5/18 and 2/18 times; max decision times remained 5.92/5.76 s.
+- Tail queue wait stayed above F7 (3.996/3.993 s vs 2.880/2.022 s); tail cold overlap was zero. Critical-path transfer time and cross-host MB were also higher. Recorded per-seed detail and integrity scope in [[learned-placement-engine]].
+- No additional F7 comparison was launched.
+
+## [2026-11-25] result | Targeted graph/set packing repair
+- Found that repair search exhausted its shared budget on unrelated node/function combinations before reaching useful exchanges.
+- Restricted candidates to removals that create room for the blocked replica and counted generation against the same 500-work cap. ExCamera seeds 447–448 repaired 15/18 and 10/18 layouts; maximum decision times were 0.484/0.434 s. Logged metrics and limits in [[learned-placement-engine]].
+
+## [2026-11-25] registration | Joint queue and HOST-1 placement objective
+- Registered a count-preserving, bounded complete-layout refinement on matched ExCamera seeds 447–448. It equally weights normalized nominal queue work and expected dependency-transfer seconds under HOST-1; the full rule and integrity checks are in [[learned-placement-engine]].
+
+## [2026-11-25] result | Joint queue and HOST-1 placement objective
+- Both matched ExCamera cells completed, but all 36 decisions still used the feasible fallback, so the learned proposal was not evaluated. The objective accepted zero moves, cross-host traffic remained far above F7, and per-decision runtime reached 6.22 s. Recorded the metrics and stopped expansion pending allocator repair in [[learned-placement-engine]].
+
+## [2026-11-25] result | Corrected joint allocator path
+- Corrected missing retention for the joint arm and capped refinement evaluations. On ExCamera seeds 447–448, learned layouts reached refinement 11/18 and 13/18 times; the remaining decisions fell back. Full nodes left at most two single-replica candidates, and max total decision times remained about 5.95 s. See [[learned-placement-engine]].
+
+## [2026-11-25] result | Single-pass count reconciliation
+- Replaced three sequential MILP solves with one lexicographic solve that preserves maximum feasible replica count, then balances fulfilled fractions. Matched ExCamera reconciliation time fell 65–74%; maximum decision time fell to 1.38–1.96 s. Unit tests passed; full performance evaluation remains pending.
+
+## [2026-11-25] registration | Sparse graph/set allocator variants
+- Registered a matched ExCamera 40-node development comparison on seeds 447–448: sparse exchange-neighbor shortlist (K=4), sparse graph attention (K=4), and both together, against existing dense exchange-transformer results.
+- Freeze the checkpoint and all other controller behavior; check decision time, candidate counts, makespan, traffic, feasibility and replay integrity. No training or formal evaluation.
+
+## [2026-11-25] result | Sparse graph/set allocator variants
+- All six sparse cells completed with matching F7 arrivals and initial layouts; separate F7 control replays reproduced both event hashes. Mean/P99 stayed close to dense, and K=4 reduced enumerated exchange node pairs by 84.6%.
+- Timing is inconclusive: sparse cells ran in pairs, while dense references came from earlier runs. Current sparse code still recomputes neighbor selection from dense distances; cache the static graph before a controlled timing rerun. See [[learned-placement-engine]].
+
+## [2026-11-25] result | Cached sparse allocator and incremental exchange scoring
+- Cached topology neighbors and transfer matrices, then compared dense and K=4 variants sequentially on ExCamera n=40 seeds 447–448. All event hashes and exchange sequences exactly matched the prior full-objective runs; maximum score discrepancy was 5.6e-16.
+- Sparse exchange lowered mean placement decision time 17.6%; combined sparsity lowered it 14.6%; sparse graph attention alone changed it 0.7%. Latencies stayed within 0.57% P99 per seed. Reconciliation remains 140–153 ms/decision; see [[learned-placement-engine]].
+
+## [2026-11-25] registration | Sparse allocator timing breakdown
+- Registered an instrumentation-only sequential replay of the four frozen variants on ExCamera n=40 seed 447. Separate reconciliation, feature/model, queue, candidate-rank, candidate-score, accepted-update and audit time; require exact saved outcomes. No parameter changes or performance claim.
+
+## [2026-11-25] result | Sparse allocator timing breakdown
+- Exact replays confirmed. On seed 447, pair sparsity reduced mean exchange-ranking time from 33.9 to 6.3 ms, while candidate scoring remained 26.6–31.5 ms and count reconciliation took 149–169 ms. Sparse attention changed total transformer-forward time by under 1 ms.
+- Reconciliation produced the 1.1–1.8 s tail spikes, explaining unchanged worst-case decision time. See [[learned-placement-engine]].
+
+## [2026-11-25] correction | Count-reconciliation cache interpretation
+- The 140–169 ms reconciliation mean was dominated by three unique count vectors per 18 decisions. Fifteen cache hits took 0.03–0.24 ms; only the three MILP misses incurred material time, two over one second. The single-pass solve was already in place; topology/transfer caching does not change it.
+
+## [2026-11-25] registration | Profile and cache MILP fixed structure
+- Registered an ExCamera n=40 seed-447 replay to split three unique count misses into matrix construction, constraint/objective setup, HiGHS solve and result handling. Test caching only the fixed matrix/integrality/lower bounds before simulation; leave requested-count solves in the measured interval and require exact replay.
+
+## [2026-11-25] result | Profile and cache MILP fixed structure
+- Exact uncached and cached replays matched hashes, counts, proposed/applied layouts and all latency metrics. Existing count caching served 15/18 decisions; the three misses spent 3.04 s in HiGHS versus 10.4 ms building matrices.
+- Static structure preparation took 3.21 ms before measurement and removed matrix construction from the measured misses. It is safe but saves only about 7.2 ms total work; no meaningful MILP speedup is established. Keep the three count-dependent solves in the measured interval. See [[learned-placement-engine]].
+
+## [2026-11-26] audit | Direct packing of requested replica counts
+- Applied deterministic best-fit-decreasing packing to 178 distinct requested-count vectors from 72 saved graph/set sensitivity cells. It directly packed 93 vectors; the saved MILP reduced counts for 79 and found full-count packings for six vectors the heuristic missed.
+- This supports a direct-first packer with MILP fallback, while showing why heuristic failure cannot be treated as proof of infeasibility. The saved-result audit is retrospective and is not a performance comparison.
+
+## [2026-11-26] registration | Direct-first packing and MILP fallback
+- Registered the change to attempt deterministic best-fit-decreasing packing of the exact requested counts first, then call the existing single-pass MILP only on failure. Validate both paths and replay ExCamera n=40 seed 447 against the saved exact control; report direct-pack, setup, and solver times separately, with no performance claim.
+
+## [2026-11-26] registration | Two-function direct-packing repair
+- Registered a bounded dynamic program for the repeated two-function ML packing miss `[62, 91]`, after the simple best-fit attempt. Keep MILP fallback for other direct-packing failures; validate feasibility and preserve the frozen fallback path.
+
+## [2026-11-26] result | Two-function direct-packing repair
+- The DP packs ML seed 447's `[62, 91]` counts across its 10 node capacities without MILP, recovering all six repeated sensitivity misses. On 63 deduplicated saved count vectors, direct packing matches every full-count MILP result (36/36); 27 vectors still need count reconciliation/fallback.
+- The registered direct-only trim alternative matched saved solver counts on 48/63 vectors and underpacked 15 by up to 16 replicas, mainly four-function ExCamera. It is rejected. See [[learned-placement-engine]].
+
+## [2026-11-26] result | Opt-in MILP-free candidate reconciliation
+- Implemented an opt-in direct pack-and-trim path with bounded, deterministic count reduction; it records reduced counts and direct-packing time and contains no solver call. It produced feasible layouts for all 63 saved vectors in 17.28 s total, but under-packed 15 vectors by up to 16 replicas compared with the saved solver results. The two-function DP handles the repeated ML miss. This is not ready for performance comparison; improve multi-function packing/count decisions first. Focused tests: seven passed.
+
+## [2026-11-26] result | Direct-first packing and MILP fallback
+- The direct packer produced exact feasible layouts for 93/178 saved unique count vectors (52.2%). The fallback remains necessary: the saved MILP reduced counts for 79 vectors and packed the full request for six vectors missed by the greedy packer.
+- The ExCamera n=40 seed-447 fallback replay exactly matched the saved hashes, layouts and latency metrics. Three vectors used MILP fallback; fixed setup was 3.77 ms before the run, direct attempts totalled 31.00 ms, and HiGHS solves totalled 2.93 s. This validates correctness and transparent accounting, not a performance gain. Focused tests: five passed; wiki lint: zero issues. See [[learned-placement-engine]].
+## [2026-11-26] experiment | Four-function direct-packing audit
+- Registered and tested a deterministic function-order search with bounded one-replica relocation on the same 63 saved count vectors.
+- All returned layouts passed capacity/count validation and no MILP call was made.
+- Count retention did not improve: 48/63 vectors matched saved counts; 97 fewer replicas than saved MILP totals, all mismatches in ExCamera (13 optimal-status and 2 time-limited references).
+- Audit took 134.15 s total (2.13 s/vector average; 11 ms median; 18.53 s p95); worst 40-node ExCamera vectors took 17.9–25.0 s.
+- No simulator comparison was run; proceed to a fixed-budget multi-type node-pattern packer before reconsidering performance comparison.
+
+## [2026-11-26] result | Per-node pattern packer
+- Added per-node four-function pattern candidates and a focused capacity/count test (20 allocator tests pass).
+- On the same saved vectors, count agreement remained 48/63 with a 97-replica deficit, still entirely ExCamera; MapReduce packed directly.
+- Audit time: 124.77 s total, 1.98 s/vector average, 73 ms median, 17.48 s p95. ExCamera remains unsuitable for performance comparison; no simulator comparison was run.
+
+## [2026-11-26] result | Broad graph-set scorer check
+- Audited the saved 72-state, 268-outcome collection and trained a fixed-budget graph/set scorer against paired mean/P99 deltas, with a feature-only ridge comparator on the same split.
+- On 36 exploratory validation states, graph/set pairwise correctness was 39.2% (mean) and 46.2% (P99); ridge was 34.9% and 37.5%. A joint selector chose alternatives in 22 states, but only 7 improved both latency metrics; 15 did not.
+- Mean aggregate changes were small (graph/set −0.082% mean, −0.287% P99) and cross-host traffic rose by 1.96 MB per arrival. The registered gate for a closed-loop comparison was not met; no full-simulator comparison was launched. Validation is adaptive and development-only. See [[learned-placement-engine]].
+
+## [2026-11-26] registration | Joint-win classifier on fresh traces
+- Registered a new 84-state maximum collection on seeds 427–433, split by seed into training (427–430) and validation (431–433), across four workflows and three demand levels. Metadata-only checks confirmed the trace segments are distinct from the earlier outcome-label seeds.
+- The registered target separates joint latency wins (both mean and P99 improve by at least 0.5%), mean/P99 trade-offs, and other outcomes. Compare a graph/set classifier with feature-only multinomial logistic regression; choose acceptance thresholds from training-only leave-one-seed-out predictions and freeze them before validation.
+- Validation gate: at least 10 selected alternatives, at least 80% joint-win precision, no aggregate latency worsening, and fewer joint-win false positives than the prior broad scorer. No closed-loop comparison or production-checkpoint update in this stage. See [[learned-placement-engine]].
+
+## [2026-11-26] result | Fresh-trace joint-win decision rule
+- Collected and verified all 84 registered cells on seeds 427–433; 36 validation lists contained 99 alternatives (21 joint wins, 4 trade-offs, 74 other outcomes). All paired runs completed.
+- Graph/set selected 8 alternatives, only 2 joint wins (25%); feature-only logistic selected none. The graph/set aggregate changes were −0.095% mean and −0.283% P99, but the list-level selection and precision gates failed; validation candidate false-positive rate was 14.1% versus 9.8% training OOF.
+- No closed-loop comparison was launched and no production checkpoint changed. The 4 trade-offs make that class estimate uncertain. See [[learned-placement-engine]].
+
+## [2026-11-26] result | Within-list joint-win ranking revision
+- Diagnosed prior false selections: some were sub-threshold mixed changes, but MapReduce seed 431 medium worsened P99 by 4.40%, MapReduce seed 433 low worsened both latency measures, and Video seed 433 high worsened both. Several genuine Video/ExCamera joint wins received near-zero scores.
+- Added a within-list pairwise ranking loss that pushes material joint wins above non-joint candidates, while retaining the three-class loss so trade-offs remain explicit. Calibration used only training-seed folds.
+- On the previously inspected validation traces, selection precision rose from 25.0% to 33.3% (3/9 selected lists were joint wins); candidate joint-win recall remained 28.6%, and false-positive rate was 10.26%, above the 10% gate. Six selected alternatives remained non-joint; mean/P99 averages across lists were −0.144%/−0.306%.
+- Gate still failed; validation reuse makes this exploratory. No full-simulator comparison or production checkpoint change. New untouched validation traces and more Video/ExCamera joint-win training examples are needed. Results: `results/host-network/joint-win-classifier/pairwise-scorer-results.json`; see [[learned-placement-engine]].
+
+## [2026-11-26] registration | Video/ExCamera training expansion
+- Registered a focused graph/set scorer expansion: reuse Video/ExCamera training examples from seeds 427–430; collect eight additional training seeds 500–507; reserve untouched validation seeds 520–522 across both workloads and all three demand levels.
+- A metadata-only audit over 655 existing result JSON files found no overlap using a conservative 30-minute trace-window exclusion; train and validation segments are checked pairwise as well.
+- Compare original cross-entropy, within-list pairwise ranking, and feature-only logistic on identical inputs. Calibrate with four fixed seed-grouped folds; evaluate once on the new 18 validation lists. Keep the existing ≥10 selections, ≥80% joint precision and no aggregate latency worsening gate. No closed-loop controller run unless it passes. See [[learned-placement-engine]].
+
+## [2026-11-26] result | Video/ExCamera expanded training and fresh validation
+- Completed 90 states: 24 reused training cells, 48 new training cells (seeds 500–507), and 18 untouched validation cells (520–522). All paired runs completed. The training set had 28 joint wins and 7 trade-offs; the new validation had 8 joint wins, 41 other alternatives, and no trade-offs.
+- Graph/set cross-entropy selected 5 lists, 4 joint wins (80%); pairwise selected 2, both joint wins; feature-only selected 10, only 3 joint wins (30%). Aggregate mean/P99 improved slightly for all, but no model passed the complete gate (10 selections and ≥80% joint precision). The pairwise loss did not improve on CE under this split and deferred on all ExCamera joint wins.
+- Trade-off rejection remains untested on validation because none were observed. No full controller comparison or production checkpoint update. Development-only; see [[learned-placement-engine]] and ignored results in `results/host-network/joint-win-classifier-expanded/`.
+
+## [2026-11-26] registration | Video/ExCamera candidate-bank expansion
+- Keep F7 and the existing locality/queue/balanced layouts; add up to five distinct feasible one-replica relocations or two-function exchanges, selected under five fixed normalized transfer/queue objective directions. Preserve per-function totals and cap additional reconfiguration at two additions/removals over F7.
+- Use only observable decision-state inputs; record all candidate sources, generator time and change counts. Collect Video/ExCamera low/medium/high on seeds 600–611 (train) and 620–625 (untouched validation). Metadata-only trace audit: 837 prior JSON files, zero collisions using a 30-minute window.
+- Train CE graph/set, pairwise graph/set and feature-only scorers with fixed grouped training folds; evaluate once on 36 validation lists. Keep the existing gate; no controller comparison unless it passes. Full preregistration in [[learned-placement-engine]].
+
+## [2026-11-26] result | Video/ExCamera candidate-bank expansion
+- Collected 72/72 training lists on seeds 600–611, with 371 complete alternatives. At medium demand there were 17 joint wins and four trade-offs; the newly generated neighborhood candidates contributed one joint win and one trade-off, while the existing MILP candidates contributed 16 joint wins and three trade-offs.
+- Frozen graph/set CE, graph/set pairwise and feature-only scorers using training seeds alone, then collected and evaluated the 36 reserved validation lists on seeds 620–625 once. All 166 validation alternatives completed; nine were joint wins and nine trade-offs, all at high demand; medium validation had no joint wins.
+- CE selected 7 lists with 2 joint wins; pairwise selected 7 with 0; feature-only selected 10 with 2. No model passed the ≥10 selections and ≥80% precision gate. No controller comparison or production checkpoint update. Validation seeds are consumed and not available for further tuning/evaluation. Details and raw outputs: [[learned-placement-engine]], ignored local results `results/host-network/joint-win-candidate-expansion/`.
+
+## [2026-11-26] plan | Medium-demand split diagnosis and validation reservation
+- Descriptive-only comparison of pre-decision features and Azure trace summaries for medium-demand Video/ExCamera training seeds 600–611 and consumed validation seeds 620–625. No outcome labels, model predictions, or full-run metrics will be inspected; no fitting or tuning.
+- Reserve six new medium-demand validation seeds for both workloads by metadata-only scenario generation and a 30-minute trace-window separation check. Do not generate candidates or outcomes for reserved seeds until a later frozen evaluation. Full protocol: [[learned-placement-engine]].
+
+## [2026-11-26] plan | One-time reserved-seed scorer evaluation
+- Evaluate 12 medium-demand lists (Video and ExCamera on seeds 634, 647, 650, 654, 656, 663) with the unchanged candidate generator and three existing frozen scorers. Thresholds and highest-joint-probability/otherwise-F7 rule are fixed from the freeze record; no retraining, threshold changes, or candidate edits.
+- Save all model decisions from input-only files before computing outcomes. Report candidate-list opportunity separately from each frozen scorer's selection. Stop and report any incomplete or mismatched pair without replacing seeds. Details: [[learned-placement-engine]].
+
+## [2026-11-26] result | One-time reserved-seed scorer evaluation
+- All 12 paired lists completed (10,369 measured requests; matching arrivals and complete requests). Five joint-win alternatives and two trade-offs occurred among 53 alternatives; only two lists had any joint-win candidate, both ExCamera (seed 634: four; seed 663: one). No Video list had a joint win.
+- Frozen graph/set CE, graph/set pairwise, and feature-only ridge selected 2, 1, and 4 alternatives; all were non-joint. Each missed both available-opportunity lists (0/2 opportunity hits). No model changed; seeds are now consumed. Full table and deltas: [[learned-placement-engine]], ignored `results/host-network/joint-win-candidate-expansion/fresh-medium-eval-v1/`.
+
+## [2026-11-26] result | Medium-demand feature and trace split audit
+- Compared 36 saved input/provenance records only. Scalar trace, rate-CV, capacity and candidate-count ranges overlapped. Video validation had slightly lower peak-to-mean trace intensity; ExCamera validation was somewhat higher and had occasional larger observed queues (max 35 vs 5). Median queue count was zero in both splits. Candidate-bank size and capacities were similar; Video validation candidates were farther from F7 by median edit distance (8 vs 2). This does not show a broad scalar feature-support shift; the missing validation joint wins are plausibly sparse, seed-dependent opportunities, not causally explained by this audit.
+- Metadata-only scan: 1,056 existing trace-metadata result files; scanned seed IDs 630–663, reserving 634, 647, 650, 654, 656 and 663 for medium-demand Video and ExCamera. All selected app windows passed the 30-minute separation rule. No candidate labels or outcomes were generated on these seeds. Report: ignored `results/host-network/joint-win-candidate-expansion/medium-split-diagnostic.json`; details: [[learned-placement-engine]].
+
+
+## [2026-11-26] plan | Per-re-layout graph/set placement policy
+- Keep the first-decision scorer result as a diagnostic. Register a new policy that scores a feasible count-preserving placement candidate at every scheduled F7 re-layout while F7 retains sizing, change limits, mover, routing and fallback.
+- Training seeds: 718, 722, 723, 732, 746, 751, 754, 756. One-time evaluation seeds: 765, 776, 778, 779, 803, 810. Metadata-only scan covered 1,081 trace-metadata JSON files; selected app windows have a 30-minute separation from archived and newly reserved windows.
+- Use per-re-layout candidate banks and isolated single-decision full-run intervention labels on training traces only. Freeze the graph/set checkpoint and fixed 0.5% joint mean/P99 improvement rule before 12 paired closed-loop evaluation runs. Do not generate outcome labels on evaluation traces or replace incomplete/mismatched pairs. Details: [[learned-placement-engine]].
+
+
+## [2026-11-27] result | Per-re-layout graph/set placement evaluation
+- Trained on eight separate seeds (272 re-layout states; 1,004 candidate outcomes), froze checkpoint and rule, then completed 12 paired one-time evaluation simulations on six fresh seeds. All paired arrivals/initial layouts matched; all requests completed.
+- The policy scored every scheduled F7 re-layout but selected zero of 560 alternatives under the preregistered ≥0.5% joint mean/P99 rule. Thus all paired full-run metrics and transfer totals equal F7; this is an all-defer outcome and does not establish counterfactual opportunity absence. No evaluation labels were generated and no tuning followed.
+- Policy decision overhead mean/P95 was 37.25/41.99 ms for Video and 71.42/79.46 ms for ExCamera (max 359.11 ms). Full per-seed report: ignored `results/host-network/per-relayout-placement-v1/evaluation-report.md`; protocol: [[learned-placement-engine]].
+
+## [2026-11-27] plan | Online-routing and capacity-headroom diagnostic
+- Registered 16 unique paired F7 versus queue-plus-transfer on-demand simulations on fresh Azure development traces, nominal ρ=1.0 without a peak cap, HOST-1/CAP-W2, four workflows, two seeds each; one extra F7 replay is reserved as a deterministic integrity check (17 executions total).
+- The end-to-end comparison intentionally includes different container lifecycle behavior; enqueue-time headroom is reported separately to distinguish idle routing opportunities from creation/recycling constraints.
+- Metadata-only scan covered 2,470 archived host-network JSON files and reserved seeds 1100–1101 with a 30-minute same-row/app exclusion. Protocol: [[learned-placement-engine]].
+
+## [2026-11-27] amendment | Routing-headroom feasibility
+- Stopped the first F7/ML/seed-1100 rho=1.0 feasibility attempt before any outcome was produced: after roughly 10 minutes it had advanced about 196 simulated seconds of the 960-second arrival window.
+- Superseded that load before a completed outcome: use uncapped rho=0.5 and fresh metadata-reserved seeds 1102–1103; do not reuse the 1100–1101 windows. Same workload set, windows, arms and analysis; 30-minute per-cell limit remains. Amendment and rationale: [[learned-placement-engine]].
+
+## [2026-11-27] result | Online-routing and capacity-headroom diagnostic
+- Completed 16 paired F7 and queue-plus-transfer on-demand simulations on fresh seeds 1102–1103 for ML, MapReduce, Video and ExCamera; every request completed and all paired arrival hashes matched. The duplicate F7/ML/1102 run reproduced the event hash and metrics exactly.
+- The on-demand policy's geometric-mean Q+T/F7 ratios over eight cells were 1.500 average makespan, 1.035 P50 and 2.140 P99. This is end-to-end and confounds routing with its empty-start creation/recycling lifecycle; it is not a routing-only comparison.
+- Among per-run top 1% positive queue-wait tasks, F7 had an idle feasible alternate replica at first enqueue in 709/1,149 (61.7%), concentrated in MapReduce (649/720). Q+T slow tasks were mostly facing busy/starting replicas (3,499/3,977) or temporarily occupied capacity (269); its two MapReduce cells had 141,346 repeated no-feasible decision attempts and 235.8 aggregate task-seconds deferred.
+- Interpretation and routing-only next design: [[learned-placement-engine]]. Ignored per-cell results, traces, seed metadata and replay: `results/host-network/routing-headroom/`.
+
+## [2026-11-27] plan | Routing-only F7 counterfactual
+- Before generating outcomes, registered a two-seed MapReduce comparison of F7 and F7-QT on fresh metadata-only-selected Azure traces at uncapped nominal ρ=0.5.
+- Replay F7's exact layout/re-layout targets and retain its sizing and lifecycle; replace the node score only at F7's existing root and single-parent late-binding decision points. Observe create/recycle/wait action availability without applying those actions. Keep the same mover implementation/cadence and record any state-induced move differences.
+- Protocol and stop rule: [[learned-placement-engine]].
+## [2026-11-27] plan | Standalone online action placement
+- Registered an independent task-ready action controller (idle replica, queue, create, recycle, wait) with a deterministic queue/transfer/cold-start heuristic; no F7 placement or request mover is used by the proposed method.
+- Reserved fresh metadata-only Azure seeds 1201–1202 for matched ML and MapReduce development runs. The 13-execution study compares F7, existing Q+T on-demand, and the new action heuristic, with one exact replay; no transformer training or tuning is included.
+- Protocol and limits: [[learned-placement-engine]]; exact trace windows: ignored `results/host-network/standalone-action-v1/seed-reservation.json`.
+
+## [2026-11-27] amendment | Standalone-action drain limit
+- Initial ML/F7 and ML/Q+T seed-1201 attempts completed but used the simulator's default drain allowance; neither output recorded final simulated time, so neither can certify the registered 600 s cap. Both are excluded from analysis and preserved under ignored `results/host-network/standalone-action-v1/aborted/`.
+- The corrected F7 and Q+T reruns completed all 76,245 requests and ended at sim times 964 s and 961 s (<1,560 s); retain these rows. Future outputs record and check final simulated time.
+- Amendment detail: [[learned-placement-engine]].
+
+## [2026-11-27] amendment | Shared-replica action ordering
+- The first ML/action/seed-1201 attempt stopped before metrics when multiple decisions pinned the same replica and input-state events arrived in a different order. Preserve the failed heartbeat; enforce FIFO action ownership and add a regression test for three tasks sharing one replica.
+- Rerun only the same registered action cell; the paired F7/Q+T rows remain the corrected-cap runs above. No score or seed changes.
+- Amendment detail: [[learned-placement-engine]].
+
+## [2026-11-27] result | Standalone online action study integrity check
+- All 12 unique matched ML/MapReduce cells completed under the registered drain cap. The exact duplicate of ML/action/seed-1201 failed: same arrivals, but different event hash, action counts, resource totals and makespan. The preregistered integrity gate therefore rejects the study as a validated comparison.
+- Diagnosed memory-address (`id(instance)`) tie-breaks in the action policy. Replaced policy tie-breaks with stable resident-list order; the action regression suite passes (6 tests). This post-result fix does not validate the old outcomes; fresh metadata-reserved seeds and a new registration are required for comparative claims.
+- The detached user service and compact heartbeat avoided any large terminal output. Current app-close diagnosis remains that prior oversized tool output likely overwhelmed the harness; system resource exhaustion was not observed.
+- Raw descriptive outcomes and the integrity caveat: [[learned-placement-engine]]; ignored cell files: `results/host-network/standalone-action-v1/`.
+
+## [2026-11-27] plan | Standalone action deterministic follow-up
+- V1 failed its exact-repeat integrity gate after all 12 unique cells; exclude V1 outcomes from evaluation. Replaced instance-address tie-breaks with stable resident-list order and added a passing regression test.
+- Metadata-only scan: 1,144 archived result rows and three reservation manifests; reserved fresh seeds 1203 and 1204 (Azure rows 118 and 65). Register 12 matched ML/MapReduce cells plus one exact repeat on seed 1203 before any v2 outcomes.
+- Keep the full-study stop rule for any failure, timeout or repeat mismatch. Protocol and scan details: [[learned-placement-engine]]; ignored reservation: `results/host-network/standalone-action-v2/seed-reservation.json`.
+
+## [2026-11-27] result | Standalone action deterministic follow-up
+- All 12 unique cells completed fully under the registered drain cap. The exact duplicate ML/action/seed-1203 matched event hash, actions, action counts, latency, lifecycle, resources and end time; all paired arrival hashes matched. Zero failures, timeouts or integrity flags.
+- The explicit-action heuristic beat the empty-start Q+T arm on both MapReduce seeds, but was not consistently close to F7; ML seed 1203 was a clear regression. These are two-seed development results, not inferential or formal-evaluation claims. Do not begin transformer training from this comparison; improve the lifecycle/action policy first.
+- Detailed per-seed and pooled metrics: [[learned-placement-engine]]; ignored raw data: `results/host-network/standalone-action-v2/`.
+
+## [2026-11-27] plan | Post-hoc latency attribution
+- Register a read-only decomposition of the same v2 ML/MapReduce seeds and arms before collecting instrumented replays. Attribute the critical path to action deferral, input transfer, queueing, cold-start wait, mover transfer, cold/mover overlap and execution; verify component sums and saved event hashes.
+- This uses consumed development traces and is exploratory only; it cannot support an independent performance claim. No policy tuning or transformer training during the diagnostic. Protocol: [[learned-placement-engine]].
+
+## [2026-11-27] amendment | Latency-attribution output audit
+- The optional per-function tail summary used an all-request numerator with a tail-only denominator. Exclude that field from interpretation; the preregistered aggregate time categories and replay integrity checks remain in scope. Record the correction before pooling the completed diagnostic cells.
+- Details: [[learned-placement-engine]].
+
+## [2026-11-27] result | Post-hoc latency attribution
+- All 12 diagnostic replays matched arrival/event hashes, completed fully, and had additive critical-path components. The slowest-1% was queue dominated: explicit-action queue shares were 71.8% (ML) and 82.7% (MapReduce), while cold-only wait was 0.1% and 2.2%; action decision computation remained sub-millisecond on average in the matched study.
+- This points to queueing after node/action selection; lifecycle churn may contribute indirectly by removing or concentrating ready capacity, but this run does not distinguish that from global capacity shortage. Outcomes are post-hoc over consumed seeds; function-level results were excluded after an audit found a denominator error.
+- Next: instrument per-decision feasible alternatives and resident/idle/recyclable capacity on the same traces before changing the action rule or training. Report: [[learned-placement-engine]]; ignored replay rows: `results/host-network/standalone-action-v2/latency-attribution/`.
+
+## [2026-11-27] plan | Decision-state feasibility audit
+- Register four read-only explicit-action replays (ML/MapReduce × seeds 1203/1204) to record per-node replica states, weighted/storage headroom, queues, reserved decisions, feasible actions, predicted scores, and rejection reasons. Retain records for saved-P99-tail requests; summarize only realized critical-path tasks.
+- Use exact v2 hashes/metrics as the integrity gate. This is a descriptive audit on consumed traces; no tuning or training. The result determines whether to revise action scoring or lifecycle/capacity management. Protocol: [[learned-placement-engine]].
+
+## [2026-11-27] result | Decision-state feasibility audit
+- All four post-hoc replay cells passed exact hash, completion and metric checks. Across slowest-1% critical paths, ML seed 1203 and MapReduce seed 1203 often had only busy/cold resident capacity; ML seed 1204 often had an idle replica elsewhere; MapReduce seed 1204 frequently had create/recycle alternatives.
+- No critical-path decision had a deferred first feasible action. This does not establish global spare capacity: busy-resident queueing remains a feasible action. Actual queue wait for apparently available alternatives varied sharply by seed, so feasibility alone is not a counterfactual benefit.
+- Existing heuristic scores already include service/queue, transfer, cold-start, execution and recycle-cost terms. Recommend a registered fresh-development comparison against a unified projected-completion score before transformer training; use lifecycle/capacity changes only if the frozen comparison shows scarcity dominates. Raw instrumented audit data are ignored under `results/host-network/standalone-action-v2/decision-state-audit/`; report: [[learned-placement-engine]].
+
+## [2026-11-27] plan | Transfer-window queue projection
+- Metadata-only scan of 1,158 archived result rows and four reservation manifests selected fresh development seeds 1205 and 1206; exact same-row windows are at least 30 minutes from archived/reserved windows. The scan did not inspect outcomes.
+- Registered 8 matched ML/MapReduce cells comparing the unchanged action scorer with a past-only projected-completion scorer, plus one exact repeat. Lifecycle, action feasibility, arrivals, CRNs, capacities and tie-breaks remain fixed. Measure predicted/observed queue, transfer, cold and recycling effects; stop on the first mismatch, incomplete run or 30-minute cell limit. Details: [[learned-placement-engine]]; reservation: ignored `results/host-network/action-score-v1/seed-reservation.json`.
+
+## [2026-11-28] result | Transfer-window queue projection v1 stopped
+- ML/seed-1205 current and projected cells completed. The next cell, MapReduce/current/seed-1205, stopped without a result or exception after its last heartbeat at simulated time 960 s; the process was absent on check. Stop the registered cohort per its incomplete-cell rule; exclude partial results and do not replace cells. Cause is unconfirmed.
+- Code review found unbounded per-task diagnostic retention. The scoring algorithms are unchanged; instrumentation now releases task records at start and aggregates recycling effects in bounded windows.
+
+## [2026-11-28] plan | Transfer-window queue projection v2
+- Metadata-only scan of 1,161 archived result rows and five reservation manifests selected fresh development seeds 1207 and 1208, at least 30 minutes from archived/reserved same-row windows. No outcomes were inspected.
+- Re-registered the same frozen scorer comparison, now with bounded instrumentation and one separate process per cell. V1 partial outcomes are excluded from tuning and comparison. Eight matched cells plus an exact repeat; stop on any failed/incomplete cell or integrity mismatch. Details: [[learned-placement-engine]]; reservation: ignored `results/host-network/action-score-v2/seed-reservation.json`.
+
+## [2026-11-28] result | Projected action scoring development comparison
+- Eight paired cells and one repeat completed; repeat gate matched event, metric, action-count and resource checks. The projected scorer improved both MapReduce seed P99 values, while ML results were mixed; this is not an F7 routing comparison. See [[learned-placement-engine]].
+
+## [2026-11-28] plan | Matched F7 routing comparison
+- Registered fresh-seed comparison of F7 routing with transfer-only, queue-only and projected-service alternatives at F7's root and late-binding choice points; HOST-1 and feasibility are shared. Recorded the graph/set router design direction in [[learned-placement-engine]].
+
+## [2026-11-28] implementation | Matched F7 routing comparison
+- Added F7 root and single-parent late-binding alternatives, registered cell runner and metadata-only reservation. Focused tests and four short simulator smokes passed; full registered comparison is pending. The existing live-agent test could not bind a loopback socket in this execution environment. See [[learned-placement-engine]].
+
+## [2026-11-28] result | Matched F7 routing comparison
+- Completed 16 unique simulations and one exact control repeat; no failed or unfinished cells. Transfer-only routing was worse on both ML and MapReduce traces and produced many more mover actions; queue-only and projected-service variants did not consistently beat F7. Limitations and per-seed outcomes: [[learned-placement-engine]].
+
+## [2026-11-28] plan | Graph/set transformer router learning data
+- Reserved seeds 1211–1212 for F7 root and late-binding imitation examples and 1213–1214 for untouched evaluation using metadata only. Registered training-time simulator-outcome labels and the one-time held-out comparison. See [[learned-placement-engine]].
+
+## [2026-11-28] result | F7 transformer-router training-state collection
+- Four F7 traces on training seeds 1211–1212 completed. Saved 160,000 bounded root and single-parent late-binding examples; all chosen nodes passed the candidate-feasibility audit. Seeds 1213–1214 remain untouched for evaluation. No transformer training or outcome labels yet. See [[learned-placement-engine]].
+
+## [2026-11-28] amendment | Transformer router objective
+- Clarified that the goal is to improve over F7: F7 imitation is optional initialization, while the training signal ranks same-state simulator counterfactuals by end-to-end mean/P99 outcome. Evaluation seeds 1213–1214 remain unopened until model and rule are frozen. See [[learned-placement-engine]].
+
+## [2026-11-28] implementation | Same-state router counterfactual labels
+- Added a training-seed-only full-simulator replay tool and verified root and late-binding interventions against the saved F7 control. Both completed with common arrivals/duration draws; the pilot effects were near zero and are recorded as a smoke, not training evidence. Evaluation seeds remain unopened. See [[learned-placement-engine]].
+
+## [2026-11-28] result | Informative router counterfactual labels
+- Completed 16 training-only decision panels with four node choices each (48 alternative full runs); all F7 controls matched and every request completed. Ten alternatives improved both mean and P99, 20 traded metrics, and remaining alternatives improved neither, usually by tiny amounts. Evaluation seeds 1213–1214 remain untouched. See [[learned-placement-engine]].
+
+## [2026-11-28] result | Training-only graph/set router prototype
+- Trained a small two-head graph/set scorer for 160 epochs on 16 states and 64 candidate outcomes from seeds 1211–1212. Training loss fell from 0.00452 to 9.79e-7, but the conservative frozen rule selected F7 on all 16 states and missed the joint-win candidates present in six states. Treat this as an unsuccessful in-sample action-selection diagnostic; evaluation seeds 1213–1214 were not opened. See [[learned-placement-engine]].
+
+## [2026-11-28] result | Balanced graph/set router objective and freeze
+- Refit using training-only standardized mean/P99 regression, per-state balanced joint-win classification, and pairwise ranking. The fixed 0.5 rule classified all 64 training candidates correctly, detected all 6 states with joint-win alternatives, selected a winning alternative in each, and made zero false-positive state selections. This is an in-sample fit only. Froze checkpoint and rule with a SHA-256 manifest; evaluation seeds 1213–1214 remain unopened. See [[learned-placement-engine]].
+
+## [2026-11-28] preregistration | Frozen router one-time evaluation
+- Before reading reserved evaluation traces, fixed the one-time candidate-panel and outcome procedure on seeds 1213–1214, using the same state selection and four-node panel rules as training. The checkpoint and 0.5 decision threshold stay unchanged; report action-selection metrics against paired full-simulator outcomes. No retraining or threshold/panel tuning after outcomes. This evaluates selected decision states, not a closed-loop controller. See [[learned-placement-engine]].
+
+## [2026-11-28] run | Frozen router one-time evaluation
+- Opened reserved evaluation traces only after verifying the frozen checkpoint manifest. All four F7 snapshots completed with all requests; 16 decision states were selected under the registered rule. The first execution reached four of 16 panels but its process exited before persisting panel outcomes. No model updates or threshold changes. See [[learned-placement-engine]].
+
+## [2026-11-28] recovery | Frozen router one-time evaluation
+- The first resume attempt exposed an evaluator bug that scored all feasible nodes instead of the registered four-node panel. It was stopped before saving any panel; partial extra-node outcomes were discarded and not used for model/rule selection. Corrected the panel restriction and retained the same frozen checkpoint, 0.5 rule, states and four-node panels. The replacement saves each candidate and panel so progress survives process exit. See [[learned-placement-engine]].
+
+## [2026-11-28] result | Frozen router one-time evaluation
+- Completed 16 panels / 64 candidates on held-out seeds 1213–1214. Candidate accuracy was 73.4%; the rule selected one joint-win alternative among four states with such an option, while making six false-positive state selections. It chose seven alternatives total and showed effectively no aggregate latency change versus F7. Treat as a weak decision diagnostic, not independent-router or end-to-end evidence. See [[learned-placement-engine]].
+
+## [2026-11-28] decision | Independent router target
+- Clarified that the intended graph/set-transformer method must choose its own route in every state and must not fall back to F7. The frozen thresholded scorer remains a diagnostic only; its ongoing one-time evaluation will not be changed or retuned. See [[learned-placement-engine]].
+
+## [2026-11-28] design | Standalone Graph–Set Online Router
+- Defined GSR as a task-ready online policy over explicit feasible actions: idle replica, busy/cold queue, create, recycle-and-create, or wait if no immediate action is feasible. The hierarchical graph transformer encodes workflow/network locality; the set transformer ranks the current action set. The lowest predicted completion-cost action is chosen directly. No F7-derived state, decision, re-layout, mover or fallback is part of the method. Existing F7-conditioned counterfactual labels are excluded from training.
+- No model training or performance runs started. Before those steps, reserve fresh disjoint traces and freeze the utility ordering, candidate generator, history window and stopping rule. See [[learned-placement-engine]].
+
+
+## [2026-11-28] correction | Graph–Set router scope
+- The standalone-controller design recorded earlier today is superseded. The active proposal is a dependent F7+Graph–Set Transformer router: preserve F7 sizing, initial and scheduled layouts, request mover, lifecycle, and all other non-router mechanisms; replace only F7's route choice at its existing routing decision points. The transformer chooses directly among eligible destinations, with no fallback to F7's old route choice. F7-managed layout/state may be observed by the router. No new code or experiment has started under this corrected scope. Updated [[learned-placement-engine]] and the wiki index.
+
+## [2026-11-28] result | F7 Graph–Set router matched development comparison
+- Refit the direct scorer on training seeds 1211–1212 without an F7-choice input, then completed 8 paired cells on metadata-reserved seeds 1301–1302 (ML/MapReduce; F7 vs F7+Graph–Set route selection). All requests completed, hashes matched, and the learned router had zero no-destination decisions.
+- Negative result: mean/P99 were 7.6×/10.5× worse on ML and 7.9×/6.3× worse on MapReduce. The retained F7 mover moved 137k–253k requests per learned-router cell versus 75–1,512 under F7; cross-host/state traffic increased sharply. Decision inference took 0.80–0.84 ms mean (1.32–1.38 ms P95) across 282k–363k decisions per cell. Record the learned-router/mover interaction as an observed association, not a resolved causal diagnosis. Seeds 1301–1302 are consumed; any retraining needs new registered training and evaluation seeds. See [[learned-placement-engine]].
+
+## [2026-11-28] preregistration | Closed-loop Graph–Set router training data
+- Metadata-only scan reserved seeds 1303–1304 for training-only ML and MapReduce trajectories. Freeze the current checkpoint; collect root and late-binding decision reservoirs while F7 re-layout, request mover and lifecycle remain active. Select one pre-outcome high-spread state per app/seed/decision type and label up to three destinations with same-arrival full-simulator replays using the same frozen router for all non-target choices. Evaluation seeds remain unreserved/unopened; any later evaluation receives a new metadata-only reservation after the retrained checkpoint is frozen. See [[learned-placement-engine]].
+
+## [2026-11-29] preregistration | Training-data-only router–mover diagnostic
+- Descriptive analysis restricted to the eight counterfactual panels on training seeds 1303–1304. Compare each forced destination with its behavior-policy route using makespan, moved requests, F7 re-layouts, and transfer categories; do not inspect or use evaluation seeds 1305–1306 and do not tune from the diagnostic. See [[learned-placement-engine]].
+
+## [2026-11-29] result | Training-only router–mover diagnostic
+- Of 16 alternative actions, ML had 6 lower-mean and 2 lower-P99 outcomes; MapReduce had 2 lower-mean and 2 lower-P99. Moved requests usually fell, while cross-host MB usually rose. One-decision interventions left the rest of the poor frozen Graph–Set policy active, so they do not explain away the policy-wide effect.
+- Deviation: the saved counterfactual result rows did not contain F7 re-layout counts, so that registered metric could not be analyzed. No evaluation-seed results were opened; no model changes made.
+
+## [2026-11-29] preregistration | Router–mover interval trace
+- Re-run only the four existing training cells (ML/MapReduce × seeds 1303–1304) with the frozen v2 latency-ranked Graph–Set router and F7's other mechanisms active. Save uninstrumented references, then instrument without adding events and require exact event/arrival/metric/move/traffic parity. Log route decisions, in-flight route reservations, mover task IDs/repeats, actual replica-matrix changes, and queue/traffic deltas at existing-event 60-second boundaries. Evaluation seeds 1305–1306 remain closed; no tuning. Full details in [[learned-placement-engine]].
+
+## [2026-11-29] amendment | Compressed router interval logs
+- The first instrumented attempt was stopped before cell completion because duplicated per-candidate JSON grew excessively. Keep its completed reference; compress JSONL and serialize each eligible candidate once. Policy behavior and registered parity gate are unchanged. See [[learned-placement-engine]].
+
+## [2026-11-29] amendment | Correct router interval layout hook
+- Code review found that scheduled F7 layouts are applied through `apply_placement`, while the first observer watched `apply_solution`; its layout-change count was therefore invalid despite exact behavioral parity. Preserve the first instrumented traces as superseded, retain all four reference replays, and rerun only the instrumented traces with `apply_placement` and `_reroute` hooks. The four training cells, frozen policy, and exact parity gate remain unchanged; evaluation data stays closed.
+
+## [2026-11-29] result | Corrected router–mover interval trace
+- All four ML/MapReduce training-seed observer replays matched their references exactly. Slow-tail queue waits nearly always arrived at a node with queued work and no idle chosen replica; in-flight tasks predicted that queue in 50.5–60.9% of slow-tail tasks. An idle eligible alternative was visible at decision time in 10.6–28.7%; the mover moved the same slow-tail task before start in 0.05–13.7%. Actual measurement-window layout changes were 0–1 for ML and 10–12 for MapReduce. This supports queue/capacity pressure with a limited routing opportunity; it does not establish mover causality. See [[learned-placement-engine]].
+
+## [2026-11-29] preregistration | Completion-time router and Graph–Set learning
+- Reserved four training seeds (1307–1310) and four separate evaluation seeds by metadata-only scan. Evaluation metadata and outcomes remain outside training inputs until the model and decision rule are frozen. Registered the matched F7 versus projected-completion router, then training-only route branches and a frozen Graph–Set correction; F7's non-router components remain fixed and no runtime F7 route fallback is allowed. See [[completion-time-router]].
+
+## [2026-11-29] amendment | Repeat F7 integrity control
+- Before any Stage 1 outcome run, added one exact F7 repeat per workload/seed cell. This adds eight integrity runs (24 total) and makes the registered event-hash repeat gate executable rather than assuming determinism.
+
+## [2026-11-29] amendment | Read-only queue-wait observer
+- The first ML seed-1307 pilot completed before enqueue-to-start wait was recorded. Preserve it as an observer-free pilot, exclude its three runs from pooled Stage 1 results, and repeat that cell with the observer. The observer adds no events and does not affect routing; the 24 registered runs remain the analyzed set, with 27 physical executions including the superseded pilot. See [[completion-time-router]].
+
+## [2026-11-29] amendment | Match router wait predictions
+- The observer-complete pilot recorded actual enqueue-to-start waits but did not notify the completion router's prediction matcher. Preserve that telemetry pilot, exclude its completion-router row, and rerun only that row after wiring both read-only observers. The analyzed set remains 24 registered runs; total physical executions become 28, with pilot rows retained but excluded. See [[completion-time-router]].
+
+## [2026-11-29] implementation | Completion-time queue-wait observation
+- Added a read-only task-start callback for both the generic observer and the active completion-time router. Targeted observer/router tests pass; the callback adds no events and leaves the F7 route path unchanged. The final seed-1307 completion-router replay will be checked against the preserved pilot's event hash and metrics before its wait-prediction statistics are used.
+
+## [2026-11-29] result | Completion-time router Stage 1
+- Completed the eight preregistered ML/MapReduce training cells across the hub and laptops. All requests completed; all eight F7 integrity repeats were exact; the edge-2 same-seed calibration matched the hub exactly. The deterministic router made no infeasible decisions and matched queue-wait estimates within about 12 ms mean bias, but mean/P99 makespan was slightly worse than F7 in both apps. It reduced cross-host MB and total state without improving latency. Only the 24 registered cell rows are analyzed; pilot and parity rows remain excluded. See [[completion-time-router]].
+
+## [2026-11-29] preregistration | Completion-time router Stage 2 branches
+- Froze the outcome-blind sample: one maximum projected-completion-spread state per app/seed/root-or-late-bind/early-or-late stratum, at most 32 states from training seeds 1307–1310.
+- Froze up to four actions per state (completion-time choice, offline F7 choice, minimum-transfer choice, deterministic seeded exploration), exact prefix/candidate replay checks, and a maximum of 96 alternative full-simulator branches.
+- Registered log mean/P99 outcome targets and equal-weight Graph–Set training loss before generating any alternative branch outcomes. Evaluation seeds remain closed. See [[completion-time-router]].
+
+## [2026-11-29] amendment | Graph–Set training input and fit freeze
+- Fixed the eight past-only candidate features, five per-function graph features, feature-normalization procedure, width-16 architecture, loss, optimizer, initialization seed, 400-epoch fit, and final-epoch checkpoint rule before training.
+- The training fit will use only the frozen Stage 2 selection and branch labels from seeds 1307–1310; the reserved evaluation manifest and outcomes remain unopened. See [[completion-time-router]].
+## [2026-11-29] task | Completion-time Graph–Set router training freeze preparation
+- Trained the preregistered width-16 Graph–Set score model on 32 training states / 68 labelled actions only; evaluation reservation remains unopened
+- Training-fit diagnostics: log-mean RMSE 0.00511, log-P99 RMSE 0.00476, joint-win accuracy 92.6% (resubstitution only)
+- Training-seed integration smoke (ML seed 1307, shortened 75 s window): 1,998/1,998 completed; root and late-bind learned decisions, F7 adjustments and moves exercised; 0 infeasible choices; scorer mean/P95 inference 0.81/1.45 ms
+- Added a hash-verifying Stage 3 runner and a per-run 1,800 s stop limit before opening the reserved evaluation metadata
+
+## [2026-11-29] result | Frozen completion-time Graph–Set router Stage 3
+- Completed 24/24 registered arm runs across ML and MapReduce on reserved seeds 1311, 1312, 1314 and 1315. All 8 cells completed all requests and matched arrivals/initial layouts across F7, completion-time and Graph–Set.
+- Graph–Set had worse mean and P99 than F7 in all 8 cells: four-seed mean makespan 3.768 vs 0.862 s on ML and 4.900 vs 1.319 s on MapReduce; mean per-seed P99 9.421 vs 3.250 s and 13.931 vs 3.990 s, respectively.
+- It made 2,320,287 direct learned decisions with no infeasible destinations or F7 route-score fallback. Mean inference was 0.64 ms; the degradation is decision/closed-loop behavior, not model-call latency.
+- Graph–Set cells also averaged 233 actual F7 re-layout adjustments and 61,965–69,462 reported request moves, far above F7's 48/133 adjustments and 207/869 moves. This is consistent with route–re-layout/mover feedback but does not isolate a single cause.
+- Training had only 32 states / 68 action labels (five strict joint wins); high resubstitution accuracy did not generalize. Record this as a negative development evaluation; do not tune on these consumed seeds. Seed-level and pooled CSVs plus validation are local and Git-ignored. See [[completion-time-router]].
+- Operations: three first-attempt remote launches failed before producing arm results because of an isolated-path quoting error; corrected workers completed. A redundant hub resume was stopped after the original cell completed; only the single registered row per arm was analyzed.
+
+## [2026-11-29] plan | Frozen router and mover interaction
+- Registered the training-trace comparison and the design for a learned completion-cost correction in [[router-mover-interaction]].
+
+## [2026-11-29] result | Frozen router and mover interaction
+- All eight training-trace arms completed. Excess queues appeared before relocation surges, and the periodic mover narrowed the learned router's latency gap on both workloads. Recorded the trace order, paired makespans, traffic and repeat-move audit in [[router-mover-interaction]].
+
+## [2026-11-29] preregistration | Bounded Graph–Set route correction
+- Registered a training-only extension on completion-time router seeds 1307–1310: enforce shared scoring/parity before trace collection and fitting; replay with interval/route-state instrumentation; fit a seconds-valued correction to projected finish; collect new-router training rollouts and same-state action labels with F7 mover/re-layout active. The separate evaluation reservation and all evaluation outputs are prohibited inputs and remain unopened. Full targets, features, gates and stop rules are in [[router-mover-interaction]].
+
+## [2026-11-29] preregistration | Repaired-router decision audit
+- Registered a decision-time-only sample of Graph–Set overrides on ML and MapReduce seed 1307, with exact event/metric parity against the saved repaired-checkpoint runs. Trace selected tasks through queueing, execution, mover relocations, request completion and intervening scheduled layouts; no tuning or evaluation data. Protocol is in [[completion-time-router]].
+
+## [2026-11-29] fit | Direct Graph–Set joint-outcome ranker
+- Trained the preregistered direct scalar outcome ranker on the same 48 training states and 99 action outcomes; 20 of 58 within-state pairs passed the registered 0.001 utility-difference threshold. The final-epoch fit selected the best labeled action in 34/48 in-sample states; this is not validation. Checkpoint SHA-256: `cb46cea1d2c4926b93bb488cfe3a372f43d416fe942d0c07164f3138bf89be11`.
+- Added a separate no-F7-fallback scorer and registered-cell comparison driver. The matched eight-cell training comparison is pending; evaluation traces remain unopened. Details are in [[completion-time-router]].
+
+## [2026-11-30] result | Direct Graph–Set training-cell comparison
+- All eight ML/MapReduce cells on seeds 1307–1310 completed with zero unfinished requests and matching arrival/layout hashes. The direct outcome ranker was worse than F7 on all four seeds in each workload for mean, P50 and P99. Average P99 penalties were 4.884 s on MapReduce and 4.941 s on ML. Evaluation traces remain unopened. The paired MapReduce task-level route-opportunity diagnostic is now running; see [[completion-time-router]].
+
+## [2026-11-30] query | MapReduce matched destination replays
+- Recorded eight training decision pairs in [[completion-time-router]]. All reference tasks started immediately. One alternative saved 0.030 s on the affected workflow.
+
+## [2026-11-30] plan | Targeted router parity and replay
+- Registered zero-head parity and congested, near-tie and immediate-start MapReduce training-state replays in [[completion-time-router]].
+
+## [2026-11-30] experiment | Zero-head parity and targeted MapReduce routes
+- Recorded exact zero-head parity and 24 targeted training-only alternative replays in [[completion-time-router]].
+
+## [2026-11-30] plan | MapReduce replica-age residual study
+- Preregistered outcome-blind state sampling, leave-one-seed-out duration estimates, matched replay budget, material-savings threshold and advance/stop gate in [[completion-time-router]].
+- Training seeds only: 1307–1310. Evaluation traces remain closed; transformer training is gated on Stage 1 results.
+
+## [2026-11-30] result | MapReduce replica-age residual study
+- Completed 4 exact-hash controls and 48 matched alternatives on 24 sampled training states; all branches matched prefixes, completed requests and passed invariants. Evaluation traces stayed closed.
+- Busy near-ties occurred in 87.16% of 1,145,657 multi-destination decisions; immediate-start states occurred in 87.47% (overlapping categories). Pairwise task-finish order concordance was 0.917, but the age rule selected a nonbaseline route only twice; workflow savings were +0.0346 s once and −0.0525 s once, with no material effects.
+- The registered repeatability gate failed (0/4 seeds versus 3/4 required). Decision: stop before transformer training; see [[completion-time-router]].
+
+## [2026-11-30] preregistration | Critical-task bottleneck measurement
+- Reserved fresh training-only Azure windows for ML and MapReduce, seeds 1400–1403, using result metadata and reservation metadata only; no evaluation manifest was created or opened.
+- Registered critical-path time decomposition and matched F7 root/late-binding destination replays, with native mover and scheduled re-layout active.
+- Frozen tail sampling, two observable alternative rules, parity checks, 30-minute branch limit, material-savings threshold and advance/stop criteria in [[completion-time-router]].
+
+## [2026-11-30] result | Critical-task bottleneck measurement
+- Completed 8/8 training cells and 15/15 matched alternative branches on ML and MapReduce seeds 1400–1403; stock/instrumented F7 parity passed, all branches completed, and evaluation data remained closed.
+- Eleven alternatives improved workflow makespan, one tied and three worsened; none met the preregistered material threshold. Task finish often improved more than workflow finish.
+- Slow-tail queueing dominated the seed-1403 bursts, with no idle eligible replicas at selected states. In non-burst ML states, F7's recorded zero queue estimates underestimated observed post-input-ready waits. Selected critical tasks had no pre-start moves and critical-path move-transfer time was zero.
+- Registered decision: stop routing-only scorer development pending a separately preregistered queue-projection/capacity diagnostic; do not train or open evaluation data. Details and limitations: [[completion-time-router]]. Invalid pilot attempts are retained but excluded from the outcome count.
+
+## [2026-11-30] preregistration | F7 queue-order headroom
+- Registered a MapReduce training-only study of how often F7 dispatches among distinct waiting workflows and whether completed sibling progress differs across those choices.
+- Froze the sibling-progress comparator, burst labels, outcome-blind replay sampling, full affected-workflow accounting, parity gates and advance/stop rule before seed reservation or outcome inspection. Evaluation traces remain closed; no model training is authorized by this study.
+- Protocol: [[f7-queue-order-headroom]].
+
+## [2026-11-30] reservation | F7 queue-order headroom
+- Reserved fresh Azure 2019 MapReduce training seeds 1500–1503 from metadata only, with four distinct trace rows/segments. Scanned archived result prefixes and reservation manifests without reading simulator outcomes.
+- No evaluation reservation was created or opened. Full trace metadata: `results/host-network/f7-queue-order-headroom-v1/training-seed-reservation.json`.
+
+## [2026-11-30] result | F7 queue-order headroom
+- Completed four stock/instrumented F7 captures and eight one-dispatch sibling-progress replays on fresh MapReduce training seeds 1500–1503. Event-hash parity, replay prefixes, single-intervention checks, invariants and request completion all passed.
+- Multiple workflows competed in 17.42% of dispatch opportunities; sibling progress differed in 3.13% of those choices overall (3.19% in burst bins, 2.98% otherwise).
+- No replay met the registered material-net-win threshold, and no seed passed the advance gate. One seed-1503 burst branch improved run-wide mean/P99 despite no promoted-workflow gain, but the effect did not repeat. Decision: stop before learned-priority training. Evaluation traces remained closed. Full accounting is in [[f7-queue-order-headroom]].
+
+## [2026-11-30] preregistration | F7 capacity headroom
+- Registered a fresh, training-only ML/MapReduce comparison of F7's 30-second persistence sizing forecast with a 60-second trailing-history forecast, changing no other controller component.
+- Froze per-re-layout demand, queue-growth, runnable-wait, capacity-shortfall, placement-feasibility and full-run latency measures, plus a repeatability gate for any transformer work. Evaluation traces remain closed.
+- Protocol: [[capacity-headroom-diagnostic]].
+
+## [2026-11-30] amendment | F7 capacity-headroom timing and observer
+- Before any valid outcome pair was saved, code inspection corrected the sampled decision times to the simulator's actual 4-second adjust ticks: 72, 132, ..., 852 seconds.
+- Fixed the read-only observer to delegate to F7's native late-binding code and relaxed only a 1e-9 tasks/s floating-point audit tolerance. Initial implementation attempts were excluded; no pair results were saved or interpreted.
+- Updated protocol: [[capacity-headroom-diagnostic]].
+
+## [2026-11-30] result | F7 capacity-headroom diagnostic
+- Completed 8 matched training-seed pairs (16 runs) for ML and MapReduce; 442,209 requests completed, with exact arrivals, initial layouts, and service-draw parity. Evaluation traces remained closed.
+- The 60-second history forecast increased work MAE by 32.9% in ML and 30.3% in MapReduce. It left all ML target layouts unchanged; MapReduce changed layouts but its latency effect was mixed and failed the repeatability gate.
+- F7 had recurring runnable-queue pressure, especially in MapReduce, and interval-start snapshots often showed a possible idle-donor reallocation but no direct free capacity. This is a feasibility signal, not proof of a beneficial move.
+- Preregistered decision: stop the history-forecast path and do not train transformers from these labels. A separate count-preserving placement counterfactual is the recommended next diagnostic. Detailed per-seed, per-function, and pressure tables are in [[capacity-headroom-diagnostic]].
+
+## [2026-11-30] preregistration | F7 event-triggered donor swap
+- Registered a MapReduce-only, training-trace counterfactual that converts a same-node idle replica from an unqueued donor function when a queued target task has no usable idle target replica.
+- The intervention preserves per-node container count and rounded CAP-W2 feasibility; F7 router, mover, lifecycle, and scheduled re-layout stay active and unchanged.
+- Froze the eligibility, donor selection, cooldown, parity checks, outcomes and stop/advance rule before metadata-only seed reservation. Evaluation data remain closed.
+- Protocol: [[f7-donor-swap]].
+
+## [2026-11-30] reservation | F7 event-triggered donor swap
+- Reserved fresh MapReduce training seeds 1700–1703 using metadata only: 1,387 archived result prefixes (bounded to 8 KiB each) and 27 reservation/manifest files; selected four distinct 16-minute Azure trace windows.
+- No result metrics were read, and no evaluation manifest was created or opened. Full metadata: `results/host-network/f7-donor-swap-v1/training-seed-reservation.json`.
+
+## [2026-11-30] amendment | F7 donor-swap runner labels
+- The first implementation attempt stopped at result assembly because the simulator's function profile uses integer IDs rather than `.name`; no result files or outcome analysis were produced.
+- Updated labels to use the stable function IDs. Registered intervention, reserved seeds and analysis remain unchanged; incomplete attempts are excluded.
+
+## [2026-12-01] result | F7 event-triggered donor swap
+- Completed all four matched MapReduce training-seed pairs (116,806 requests per arm), with matching arrival, initial-layout and task-service-draw hashes; all requests completed and evaluation data remained closed.
+- The intervention made 150 conversions, but mean makespan regressed by 1.13% and P99 by 5.51% on the equal-seed average; the registered H2 gate failed.
+- Mean queue wait improved only for `split`; donor swaps most often took from `reduce`, and the worst seed coincided with 478 additional request moves and 49.3 MB more cross-host traffic. Decision: stop this rule and do not train transformers from these outcomes.
+- Full per-seed latency, function queue-wait, resource and re-layout accounting: [[f7-donor-swap]].
+
+## [2026-12-01] query | Transformer opportunities after F7 diagnostics
+- Reviewed the archived router, dispatch order, forecast, donor swap and transfer experiments. Recomputed the three individual ExCamera locality trade-offs from the saved paired outcomes.
+- Ranked a bounded local preference at ExCamera reencode binding first for reducing traffic at comparable latency. Ranked short-horizon MapReduce capacity allocation first if the objective requires lower makespan. Recorded what each direction must demonstrate before fitting either transformer.
+- Decision memo: [[transformer-opportunity-review]].
+
+## [2026-12-01] decision | Transformer study objectives
+- Set P99 workflow makespan from request arrival and cross-node state MB per completed workflow as the two optimization objectives. Mean makespan is descriptive. Cross-node MB includes within-host inter-node traffic, cross-host traffic and relocations.
+- Rechecked paired saved results under the two objectives. ExCamera's legacy placement search showed the most consistent joint benefit. MapReduce HOST-1 improved traffic with marginal P99 changes. Video HOST-1 improved traffic while P99 increased in every seed. Updated [[problem-scope]] and [[transformer-opportunity-review]].
+
+## [2026-12-01] decision | Limit the traffic objective to physical host crossings
+- The traffic objective now uses cross-host state MB per completed workflow, with cross-host relocations and reroutes included. Transfers within a physical host are diagnostic. Arrival-to-completion P99 remains the latency objective.
+- Rechecked saved HOST-1 Video and MapReduce pairs under the new definition. ExCamera's earlier total inter-node result motivates a fresh cross-host measurement. Updated [[problem-scope]] and [[transformer-opportunity-review]].
+
+## [2026-12-01] preregistration | ExCamera HOST-1 re-layout scorer
+- Registered a development-only ExCamera test of a small feasible layout bank at the first scheduled re-layout at or after warm-up. F7 counts, router, mover, lifecycle, and later re-layouts remain fixed.
+- Reserved six training and four validation Azure trace windows from metadata only, with a 60-minute same-row separation rule. Validation outcomes remain unopened until the feature-only scorer is frozen.
+- Primary outcomes: arrival-to-completion P99 and cross-physical-host MB per completed workflow; joint-win thresholds are 1% and 5%. Protocol and split: [[excamera-host1-relayout]].
+
+## [2026-12-01] amendment | ExCamera HOST-1 scorer integrity gates
+- Added an exact full-run no-change parity replay for each F7 control, validation outcome reuse of the exact frozen candidate bank, and valid F7-only handling when no distinct feasible alternative exists.
+- The amendment changes no seeds, candidate ranking, objectives, or thresholds and was recorded before outcome simulations.
+
+## [2026-12-01] implementation correction | ExCamera HOST-1 candidate feasibility
+- The first full-run attempt reached and passed the F7 candidate output, then stopped because an older helper required exact add/remove counts rather than this protocol's per-function count-preserving bounded redistribution.
+- Archived the partial seed-900 attempt and excluded it from analysis; no candidate comparison was completed. Added a study-specific validator for the registered count, weighted-capacity and edit-budget rules plus a regression test. The seed remains in the training split and will be rerun under the corrected frozen code.
+
+## [2026-12-01] result | ExCamera HOST-1 re-layout scorer pilot
+- Completed six training traces (2,151/2,151 workflows) and four validation traces (1,240/1,240); 13 training and 8 validation alternative branches were paired with F7. All 10 no-change controls matched independent F7 replays exactly across event hashes, latency summaries and HOST-1 transfer counters.
+- Fit and froze the feature-only scorer on 13 training pairs; its validation choice was frozen before validation outcomes. It retained F7 on all four traces. The bank had 0 material joint wins in validation (0/4) and training (0/6); several alternatives traded P99 against cross-host MB rather than improving both.
+- Registered decision: stop the current candidate neighborhood and do not train Graph–Set. Full raw values and limits are in [[excamera-host1-relayout]].
+
+## [2026-12-01] preregister | P99-only ExCamera HOST-1 re-layout
+- Added [[excamera-p99-only-relayout]] with arrival-to-completion workflow P99 as the sole optimization target; cross-host MB is diagnostic only.
+- Reserved 8 training and 12 validation Azure F1 development segments from trace metadata only, disjoint from archived same-row windows by at least 60 minutes; seed IDs 10000–10019 were not previously present.
+- The consumed validation outcomes 906–909 remain descriptive and are excluded from new scorer fitting/tuning.
+- No simulator outcomes or formal evaluation traces were opened.
+
+## [2026-12-01] protocol | P99-only scorer implementation freeze
+- Added `testbed/diag/excamera_host1_p99_only.py`; it uses the registered 8/12 split, latency-only candidate shortlist, P99-in-seconds labels, and immutable validation-choice file.
+- Added request-level arrival-to-completion makespans to the candidate result record so pooled P99 and the registered paired trace bootstrap use raw completed-workflow values; event decisions are unchanged.
+- A pre-outcome capture on training seed 10006 showed that aggregate candidate features could tie distinct layouts. Before any full-run outcomes, the registered feature vector was clarified to include the signed node-by-function layout delta. The consumed validation outcomes 906–909 were not accessed.
+- The scorer code, collector, and simulator inputs are hashed locally before training; no evaluation or live runs are included.
+
+## [2026-12-01] amendment | P99-only validation output capture
+- After the 8-seed training split and scorer freeze, found the outcome serializer omitted raw per-workflow makespans required for pooled validation P99 and the registered paired bootstrap.
+- Added persistence of the already-computed request makespan vector only. This cannot affect candidate selection or simulation decisions; validation outcomes had not yet been run.
+- Recorded the before/after source hash and amendment rationale in the ignored local `results/host-network/excamera-p99-only-v1/implementation-amendment.json` before freezing validation choices.
+
+## [2026-12-01] result | P99-only ExCamera HOST-1 validation
+- Completed the registered 8-trace training split (24 eligible alternative labels), froze the ridge scorer, then froze all 12 reserved validation choices before running outcomes once.
+- Evaluated 48 branches; every branch completed all arrivals (3,732 workflows per arm), with 12/12 F7 parity checks.
+- Pooled P99: F7 105.490 s; frozen scorer 105.219 s (0.26% reduction, 0.271 s); paired trace-bootstrap 95% CI for reduction −1.49% to +0.84%.
+- A ≥1% bank alternative occurred in 5/12 traces (preregistered requirement: at least 8/12); scorer achieved ≥1% on 4/12 and missed one opportunity. Decision: stop this registered candidate neighborhood; do not tune on its consumed validation split.
+- Mean cross-host transfer was 6.840 vs 6.832 MB/workflow (diagnostic only). Older 906–909 outcomes were not used; formal evaluation remains closed. Full per-seed table is in [[excamera-p99-only-relayout]] and ignored local `results/host-network/excamera-p99-only-v1/report.md`.
+
+## [2026-12-01] preregister | F7 workflow-aware donor selection
+- Registered a fresh six-trace MapReduce test of an active-workflow-exposure gate for F7's idle donor conversion action, with arrival-to-completion P99 as the sole objective and cross-host MB diagnostic only.
+- Prior donor-swap outcomes motivate this test but are excluded from new seed selection, tuning and training: the fixed swap rule had 12.24% and 1.39% P99 reductions on two development traces, and 1.19% and 34.48% regressions on two others.
+- The new rule uses only already-arrived DAG task status, elapsed execution, nominal service times, and F7's trailing-30-second rate estimate. It selects among no-op and feasible donor conversions. No transformer training, held-out data or formal evaluation is authorized in this stage.
+- Metadata-only reservation selected seeds 1800–1805 on six distinct Azure development windows after reading 15,502 bounded result prefixes and 30 reservation/manifest files; no metrics or outcomes informed selection.
+
+## [2026-12-01] result | F7 workflow-aware donor selection
+- Completed all 18 registered MapReduce HOST-1 simulator runs on six fresh development traces; all requests completed and matched-pair hashes passed.
+- Exposure-gate mean per-trace P99 was 3.724 s versus 3.814 s for F7 (2.37% reduction), but the paired trace-bootstrap 95% CI crossed zero (−5.72% to +15.12%) and only 3/6 traces improved by at least 1%; preregistered advance rule failed.
+- Exposure gating beat fixed donor conversion by 1.12% in equal-weight mean P99, while cross-host MB/workflow rose slightly. Decision: stop before transformer training; no evaluation traces opened.
+- Corrected a report-only estimand mismatch: the preliminary runner averaged per-trace percentage reductions instead of recomputing the registered ratio of equal-weight mean P99 after paired trace resampling. Raw outputs and frozen policy were unchanged. Full report: ignored local `results/host-network/f7-workflow-donor-v1/registered-report.md`.
+- Detailed protocol and per-seed outcomes: [[f7-workflow-aware-donor-selection]].
+
+## [2026-12-01] post-hoc diagnosis | F7 donor-selection mixed seeds
+- Replayed F7 and exposure-aware policies with task/request tracing on consumed seeds 1802, 1803 and 1804; all six event hashes and replay P99s matched stored outcomes exactly. No rule or threshold was changed.
+- Seed 1803's P99 gain coincided with a 2.873 s F7 queue wait at a join-bound shuffle task disappearing under exposure; mean shuffle and downstream reduce waits fell across its top-tail request set.
+- Seed 1802 regressed when its slow request's shuffle remained bound to node 3 and waited 1.679 s, while the near-time added shuffle replica was at node 1. Seed 1804's high-load tail remained dominated by map/reduce queueing.
+- Interpretation: P99 benefit depends on node-specific alignment with join-bound workflow demand, which the current cluster-wide function-work score omits. This is exploratory evidence for a fresh preregistered node-specific study; consumed traces remain excluded from training/tuning.
+- Trace output is stored under the ignored local `results/host-network/f7-workflow-donor-v1/tail-trace-replay/`; study page: [[f7-workflow-aware-donor-selection]].
+
+## [2026-12-01] preregistration | F7 node-specific join-demand capacity
+- Registered a fresh six-trace MapReduce study of a deterministic per-node donor-conversion predictor, compared with unmodified F7.
+- The rule acts only when a join task remains queued at its bound node and scores feasible same-node conversions using observable local active work and trailing enqueue rate. P99 from request arrival is the sole optimization target; cross-host MB is diagnostic.
+- Frozen pass rule: at least 1% mean paired per-trace P99 reduction with a paired trace-bootstrap interval excluding zero, at least 4/6 traces improving by 1%, at least 12 conversions across at least 4/6 traces, and valid matched complete pairs. No transformer is trained in this stage.
+- Metadata-only reservation selected seeds 1900–1905 after scanning 15,532 bounded result prefixes and 31 reservation/manifest files; six distinct Azure F1 windows passed the registered 60-minute same-row gap. No outcomes were read.
+- Reservation and study: [[f7-node-join-capacity]]. Outcome runs have not started.
+
+## [2026-12-01] preregistration amendment | Node join-capacity cold-start price
+- Before implementation freeze or any outcome run, amended the post-conversion pressure to include the target function's configured cold-start duration; the original draft had treated a new replica as immediately available.
+- Also clarified that queued or moved tasks use their current assigned node, while not-yet-enqueued tasks use F7's current plan. No traces, thresholds, or arms changed. Amendments recorded in [[f7-node-join-capacity]].
+
+## [2026-12-01] capture amendment | Node join-capacity first execution attempt
+- The first predictor cell completed simulation but result serialization failed because internal `set` and tuple-keyed cache fields were attached to the output. The F7 seed-1901 control was saved and its summary printed; predictor metrics were not saved or used in analysis.
+- Interrupted two other active cells to prevent more capture failures. Archived all first-attempt statuses, heartbeats, and the saved control output; changed only output serialization to retain the preregistered diagnostics.
+- Re-freeze and rerun the same reserved cells, without seed replacement or any change to the predictor, scenarios, or registered thresholds. This correction was recorded before rerun; details in [[f7-node-join-capacity]].
+
+## [2026-12-01] result | F7 node-specific join-demand capacity
+- Completed 12/12 matched MapReduce HOST-1 simulator cells on six fresh development traces; every pair matched arrivals, initial layout and keyed task draws, and completed every workflow.
+- The frozen node-local rule reduced P99 by at least 1% on 5/6 traces; mean paired per-trace reduction was 12.43%, but the paired bootstrap 95% interval (−0.61% to +26.04%) included zero. It made 108 same-node shuffle conversions across all six traces. Registered advance gate failed; no transformer training or tuning on these seeds.
+- Queue diagnostics show shuffle task-queue P99 fell on all six traces, while seed 1905 shifted pressure to reduce (23/28 donor conversions from reduce; reduce queue P99 5.005→6.080 s), coinciding with a 10.24% workflow-P99 regression. This is a plausible downstream trade-off, not causal proof.
+- Mean cross-host traffic rose 3.3% overall; P99 remains the sole objective. The capture-only first-attempt failure and same-seed rerun are disclosed in [[f7-node-join-capacity]]; the failed capture was excluded.
+
+## [2026-12-01] preregister | Node-join donor-capacity guard
+- Registered a 12-trace, three-arm MapReduce HOST-1 comparison of F7, the frozen node-join rule, and the same rule with a fixed 60-second donor-capacity sufficiency guard.
+- Primary outcome is arrival-to-completion workflow P99; cross-host MB is diagnostic. The guard rejects a conversion if estimated donor work exceeds the 60-second capacity remaining after donation.
+- Frozen pass rule requires P99 improvement over F7, trace-level consistency, fewer severe regressions than the unguarded rule, and all matched-pair integrity checks. No transformer training or formal-evaluation data are included.
+- Protocol: [[f7-node-join-guard]].
+## [2026-12-01] reservation | Node-join donor-capacity guard
+- Metadata-only scan read 15,567 bounded result prefixes and 32 reservation/manifest files; it did not read outcomes or metrics.
+- Reserved fresh MapReduce development seeds 2000–2011 on 12 Azure F1 windows, each 18 minutes, with at least 60 minutes between starts on a repeated trace row.
+- Held-out seeds 7–10 were excluded. The immutable reservation is stored locally under `results/host-network/f7-node-join-guard-v1/`; no simulator runs have started.
+- Study protocol: [[f7-node-join-guard]].
+
+## [2026-12-01] deviation | Guard-study trace reservation mismatch
+- All 36 first-attempt cells completed, but the output audit found 30 files used a different Azure trace row/offset than the registered reservation; none of those outcomes, and no partial pooled analysis, will be used.
+- Root cause: reservation selected 18 one-minute bins, while the 960 s simulator scenario selects 16; `azure_series` can choose a different segment when bin count changes.
+- Recorded a trace-integrity amendment before corrected outcomes: reserve new seeds/windows at exactly 16 bins, exclude the invalid attempt's seeds/windows, and assert the reserved row/offset before each simulation. Preserve the frozen guard, comparator, thresholds, load, and metrics. Full details: [[f7-node-join-guard]].
+
+## [2026-12-01] reservation | Corrected node-join donor guard
+- After the trace-length correction was recorded, a metadata-only scan selected seeds 2012–2023 on 16-minute Azure F1 windows, matching the 960 s run duration exactly.
+- The scan read 15,642 bounded result prefixes and 33 reservation/manifest files; no outcomes were read. A pre-outcome check confirmed each selected seed maps to the reserved row/offset under the simulator's 16-bin selector.
+- Corrected reservation: `results/host-network/f7-node-join-guard-v2/training-seed-reservation.json`; held-out seeds 7–10 remain excluded. The 20-file v2 freeze was recorded before outcome runs.
+
+## [2026-12-02] result | Corrected node-join donor-capacity guard
+- Completed and analyzed all 36 frozen cells on seeds 2012–2023; all 12 triplets passed reserved trace-row/offset, arrival, initial-layout, and keyed service-draw checks. Every workflow completed (360,161/360,161 total); no cell failures.
+- Guard vs F7 mean paired per-trace P99 reduction was 7.57% (paired trace-bootstrap 95% CI 2.57%–13.21%); 7/12 traces improved by at least 1%, below the registered 8/12 threshold. Neither node-join arm had a >5% P99 regression, so guard protection was inconclusive; the preregistered advance rule failed.
+- The guard rejected 14,413/141,238 candidates (10.2%) but selected the identical conversion sequence and event hash as unguarded node-join on all 12 traces. Its incremental P99 change was exactly zero; the selected node-join actions already passed the guard.
+- Decision: stop the fixed guard and do not train Graph–Set from this study. The unguarded node-join rule's P99 improvement over F7 is promising but misses the registered consistency threshold; any follow-up needs a new preregistration and fresh traces. Full result: [[f7-node-join-guard]].
+
+## [2026-12-02] preregister | Cluster-bottleneck gate for node-join conversion
+- Registered a 12-trace, three-arm MapReduce HOST-1 study: F7, frozen node-join, and the same node-join policy gated on the target's observable projected work per replica being the largest across all other function/node cells (including other nodes of the target function).
+- The rule is motivated by the consumed studies: shuffle queue P99 fell on all 12 traces, but workflow P99 improved by at least 1% on 7/12; the previous local donor-capacity bound did not change any selected conversion. These outcomes are descriptive only and will not tune the new gate.
+- Frozen pass thresholds: at least 1% mean paired P99 reduction with bootstrap CI excluding zero, at least 8/12 traces improving by 1%, at least 12 conversions on 4+ traces, and valid matched triplets. Formal-evaluation data remain closed. Protocol: [[f7-node-join-bottleneck-gate]].
+
+## [2026-12-02] reservation and implementation correction | Cluster-bottleneck gate
+- Metadata-only scan read 15,717 bounded result prefixes and 34 reservation/manifest files; no outcomes or metrics were read. It reserved fresh MapReduce development seeds 2100–2111 on exact 16-minute Azure F1 windows.
+- All 12 mappings were checked against the simulator's selector. Setup checks caught two compatibility issues before any outcome run: the busy-state constant's module reference and F7 `Sim` storing queues as per-node/function deques rather than a `qcnt` matrix. Both were corrected without changing the registered pressure formula; the queue term is the length of the existing deque.
+- Hand-computed pressure checks passed, the prior node-join freeze verified, and the fresh study directory had zero outcome cells. Full seed/window table: [[f7-node-join-bottleneck-gate]].
+
+## [2026-12-02] result | Cluster-bottleneck gate for node-join conversion
+- Completed all 36 frozen cells on seeds 2100–2111; all 12 triplets passed reserved trace, arrival, initial-layout, and service-draw checks. All 359,887 workflows completed.
+- Gated node-join reduced mean paired per-trace P99 by 10.44% vs F7 (paired trace-bootstrap 95% CI 4.71%–16.71%), improving at least 1% on 9/12 traces with 100 conversions. The registered advance rule passed.
+- Ungated node-join reduced mean P99 by 11.52% (95% CI 1.63%–21.35%) and improved on 8/12. Gating's incremental effect vs ungated was −4.05% (95% CI −14.18% to 5.76%), inconclusive. The gate passed 9,810/193,469 checks (5.1%); mean check time 0.216 ms.
+- Gated policy had no P99 regressions vs F7; unguarded had one >5% regression. The preregistered protection comparison remains inconclusive because the unguarded arm had fewer than two severe regressions. No transformer was trained. Results and per-seed absolute P99: [[f7-node-join-bottleneck-gate-results]].
+
+## [2026-12-02] preregister | Conversion replication and replays
+- Registered a fresh 12-trace MapReduce training replication of F7, node-join and gated node-join, with 12 separate development validation traces to reserve from metadata only.
+- At sampled rule-disagreement and agreement states, replay keep and each feasible local conversion from the same state and use a common gated continuation with moves and re-layout active. Measure task effects by function and donor, matched workflow gains and losses, full-cohort P99 and cross-host MB.
+- Registered a training-derived tail-seconds target, trace-level resampling, matching and completion checks, frequency reporting and a simple-scorer gate before transformer training. Formal evaluation stays closed. No outcomes have been collected under this protocol.
+- Protocol: [[f7-conversion-replication-replays]].
+
+## [2026-12-02] partial implementation | Conversion replication and replays
+- Reserved 12 training and 12 validation development seeds and windows using local metadata prefixes. All 24 exact simulator mappings passed; an additional scan of 1,225 files in `~/testbed-results` found no recorded conflicts. The bounded-prefix method does not prove complete historical window coverage and needs an audit before freeze.
+- Added replay matching checks and exercised both valid records and intentionally mismatched prefixes, draws, completion counts and action counts. State capture, simulator interventions, end-to-end parity and the training replication remain to be implemented and run.
+
+## [2026-12-02] preflight | Conversion capture and historical metadata
+- Scanned 17,052 available local JSON files for seed and trace-window identifiers. Eight conservative potential window matches were checked by their row and offset within the same metadata object, with zero confirmed conflicts or read failures. Files without identifiers remain outside what this audit can establish.
+- Implemented the observable-state capture and forced keep/donor replay hook, compressed request/task/transfer outputs, a per-state native parity control, and checks for prefixes, keyed draws, completed request IDs, invariants and feasibility. Replays use the same gated continuation and retain scheduled re-layout and moves.
+- On the previously consumed seed 2100, captured F7 and node-join references reproduced stored event hashes and serialized successfully. The captured gated policy also reproduced its stored event hash, and forced keep and donor branches matched decision prefix, state, draws and request cohort. No fresh training outcomes were opened during preflight.
+
+## [2026-12-02] launch | Conversion replication training split
+- Froze the reservation, protocol and implementation source hashes after the reviewed metadata audit and preflight checks. Started the 36 registered training cells with four local workers; the first four cells reported active simulator heartbeats.
+- The initial detached launch did not survive its execution environment; started the batch in a managed execution session and verified that workers began processing. Results and status are kept under the ignored local `results/host-network/f7-conversion-replays-v1/` directory.
+- Formal evaluation and validation outcomes remain closed. The tail threshold is to be frozen only after all training cells pass the registered matching and completion checks.
+
+## [2026-12-02] pre-outcome interruption | Extend conversion trace audit
+- The first metadata audit missed compressed JSON and line-oriented JSON archives. Stopped the four active cells before any training outcome was saved and archived their statuses and the initial freeze under `results/host-network/f7-conversion-replays-v1/interrupted-before-archive-audit/`.
+- Extended the identifier-only scan to `.json.gz`, `.jsonl` and `.jsonl.gz`. A first pass flagged the interrupted attempt's own status files as conflicts; the follow-up excludes this study's own output directory. Review the completed audit and re-freeze before restarting the same registered cells. The policy, sample, scenarios and decision thresholds have not changed.
+
+## [2026-12-02] relaunch | Conversion replication training split
+- Completed the expanded scan of 17,312 historical files. Eight conservative potential window matches were checked by row and offset within their metadata objects; there were zero confirmed conflicts and zero read failures.
+- Re-froze the original reservation, protocol and implementation after the audit, then restarted the 36 training cells using four local workers. All four initial cells reported advancing simulator heartbeats. No interrupted-attempt outcomes were saved.
+- Results and status are kept locally in `results/host-network/f7-conversion-replays-v1/`; validation and formal evaluation remain closed.
+
+## [2026-12-02] results | Conversion replication and replays
+- All 36 matched training replication cells and 379 replay branches completed; all 191 donor comparisons were produced with no recorded failures. Laptop results were merged after exact seed-2200 parity pilots; validation traces were not opened.
+- The gated full-run rule reduced paired P99 by 5.18% on average (trace-bootstrap 95% CI 1.23%–11.15%), but only 6/12 traces reached the preregistered 1% improvement, failing the 8/12 gate.
+- Among the 94 sampled states, only one had a donor with both positive threshold-excess savings and at least 1% P99 reduction. The representative sample recorded keep for the gate in all states despite full-run conversions; do not treat its weighted selected-rule estimate as valid. Stop before transformer training; any follow-up requires a fresh registration sampling actual accepted conversions.
+- Mechanism check: function-2 queue-wait P99 and total moves fell in all 12 gated runs. Across traces, workflow-P99 reduction was strongly associated with queue-P99 reduction (Pearson r=0.973; 0.936 excluding seed 2211) and move reduction (r=0.941; 0.888 excluding seed 2211). Seed 2211 showed 0.994 s→0.313 s function-2 queue P99 and 582→246 total moves; seed 2202 improved queue P99 slightly but had worse workflow P99. Treat this as a likely pathway, not a causal decomposition; replay sampling missed the actual accepted conversions.
+## [2026-12-02] diagnostic | accepted F7 conversion replays
+- Registered a descriptive follow-up on consumed MapReduce training traces: [[f7-accepted-conversion-replays]].
+- The experiment reconstructs each accepted gated conversion, forces keep at that one decision, and follows all affected workflows through later moves and scheduled re-layouts. Reserved validation traces remain closed.
+
+## [2026-12-03] results | accepted F7 conversion replays
+- Completed all 99 same-state accepted-conversion versus keep branches across 12 consumed training traces, plus 14 fixed time/node group controls, two exact all-keep parity controls and two replacement-timing checks. All outcome traces remain descriptive; held-out and reserved validation traces stayed closed.
+- Individual conversions mostly substitute for one another: 10 lowered full-run P99, 7 raised it, 82 tied; 98/99 keep branches later made the same total number of conversions. Target replica advantage was reset by the next re-layout in all 99 pairs.
+- Group controls locate a joint node-and-timing effect: seed 2211's early node-1/7 group gave P99 1.399 s versus F7 2.159 s; the same node group during seed 2202's middle interval reproduced a small regression (2.633 s versus 2.610 s). Retention beyond re-layout remains untested. Full evidence: [[f7-accepted-conversion-replays]].
+
+
+## [2026-12-03] cleanup | Superseded conversion replay branches
+- Removed 570 raw branch files (3.80 GB) from `results/host-network/f7-conversion-replays-v1/replays`; the earlier sampling missed accepted gate decisions and was superseded by the accepted-conversion study.
+- Kept the summarized findings, source captures, current paired replays, validation data, and the file/size manifest.
+- Retained `results/lambda_gate0`: its documented sensitivity finding informed the later lambda tuning study.
+
+## [2026-12-03] run | Cooldown reset after re-layout
+- Registered the descriptive follow-up in [[f7-relayout-retention-replay]] before freezing the source and running six matched reset cells.
+- Documented matched results and limits in [[f7-cooldown-reset-results]]; reserved evaluation traces were not opened.
+
+## [2026-12-03] run | Fresh cooldown reset development comparison
+- Reserved and metadata-audited six fresh MapReduce development traces, froze sources and ran all 18 registered cells.
+- Recorded the paired workflow and donor-queue findings in [[f7-cooldown-reset-fresh-results]]; the prespecified trace-count gate did not pass.
+
+## [2026-12-03] run | Diagnose cooldown reset gains
+- Registered two outcome-selected single-reset replays in [[f7-single-cooldown-reset-replay]] and verified controls, intervention state and complete paired cohorts.
+- Recorded conditional gains, individual harms, timing and candidate signals in [[f7-cooldown-reset-gain-diagnosis]]; reserved evaluation traces stayed closed.
+
+## [2026-12-03] run | Cross-workflow reset and scorer
+- Registered and froze [[f7-reset-cross-workflow-scorer]], reserved and audited 12 fresh development windows, and completed 36 full runs plus six matched decision replays.
+- Recorded workload-specific results, no-ops, donor and workflow effects, and scorer limits in [[f7-reset-cross-workflow-results]]; formal evaluation traces stayed closed.
+
+## [2026-12-03] plan | Cross-workflow F7 replica actions
+- Registered [[f7-replica-action-opportunity]] before reserving traces or inspecting new outcomes. The study compares one-replica add, remove, move and retain actions at scheduled re-layouts and between re-layouts across four workflows.
+- Reserved 12 development traces after a metadata-only scan of 17,728 archived records. Seeds 2318–2329 cover three traces each for ML, MapReduce, Video and ExCamera; no evaluation manifest was created or opened.
+- Added the metadata-only reservation entry point in `testbed/diag/reserve_f7_replica_actions.py`. Formal evaluation remains closed.
+
+## [2026-12-03] parity | Cross-workflow F7 replica-action runner
+- Implemented deterministic state capture, feasible one-replica candidates, matched replays, per-workflow outcomes, endpoint queue-wait summaries, 45-minute cell limits and 30-second heartbeats in `testbed/diag/f7_replica_action_study.py`.
+- Candidate feasibility, action ordering, deduplication and repeatability checks passed. Wiki lint reports zero issues.
+- Froze the registration and 20 source/input hashes before the parity pilot. On reserved ML seed 2318, instrumented F7 matched plain F7, the no-change replay matched the capture, and one feasible remove alternative matched the event prefix, state signature, arrivals and keyed service draws. All 80,371 measured workflows completed in both branches and simulator invariants passed.
+- The pilot remains separate from the registered sample. No formal evaluation traces were opened.
+
+## [2026-12-03] parity | Request-order gate correction
+- The first grid attempt stopped on its native replay because the gate compared request logs by list position. The event hash, aggregate metrics and all request outcomes keyed by request ID were identical; only tied completion callback order differed.
+- Changed parity to compare the complete outcome tuple by request ID and reject duplicate IDs. Three focused checks pass, and the frozen ML seed 2318 pilot again matches plain F7, native replay and the matched alternative prefix/service draws.
+- Preserved the failed attempt and prior freeze under `results/host-network/f7-replica-actions-v1/attempts/parity-ordering-fix/`; created a new freeze before restarting the registered grid. The failed attempt produced no comparison result. Formal evaluation traces remain closed.
+
+## [2026-12-03] parity | Alternative-branch arrival matching
+- The next attempt stopped before saving a comparison branch because its arrival check also compared completion-ordered log lists. Alternatives can change completion order while preserving each request's identity and arrival.
+- Changed the check to compare request-ID-to-arrival mappings, reject duplicate IDs, and added coverage for reordered completions and changed arrivals. All six focused checks pass.
+- Preserved this partial attempt under `results/host-network/f7-replica-actions-v1/attempts/completion-order-fix/`, re-froze the runner and reran the seed-2318 parity pilot. Plain/captured F7 and native replay match; the alternative matches the captured decision state, task draws and per-request arrivals. No formal evaluation traces were opened.
+
+## [2026-12-03] analysis | Cross-workflow F7 replica actions
+- Verified all 12 reserved traces, 48 sampled states and 144 expected branch files; all traces completed with 12/12 replay branches and the frozen-source check passes. The collector copied all six laptop traces to the hub.
+- Wrote the preregistered P99 and candidate-coverage results to [[f7-replica-action-results]], with per-branch and candidate-audit CSVs generated by `output/data-analysis/summarize_f7_replica_actions.py`.
+- The advancement rule did not pass: material wins appeared in only one ML trace and one Video trace; Video also had material harms, ExCamera had one harm, and MapReduce had none. All 96 evaluated alternatives were removals; add/move had no feasible candidate, while 19 feasible retain candidates were not selected under the frozen two-alternative ordering. No transformer was trained and evaluation traces stayed closed.
+
+## [2026-12-04] query | Timing and donor-exchange coverage of F7 replica actions
+- Added [[f7-replica-action-timing-audit]] using the 12 completed training traces. Checked the full-cohort P99 against the observed request times and matched alternate workflows by ID and arrival.
+- Corrected the descriptive feasibility list in the registered summary to count eligible traces independently of P99 wins. All four workflows meet the feasibility minimum, and none meet the repeated-win minimum. The advancement decision is unchanged.
+## [2026-12-04] preregister | F7 local donor-to-queue exchange
+- Defined full-trace decision scanning using local queues, incoming tasks and unfinished upstream work.
+- Registered three matched branches at sampled opportunity and ordinary queued states: keep F7, remove one idle donor, and convert that same donor to the queued function on the same node. Training traces only; evaluation stays closed.
+- The first parity pilot passed on seed 2330, but its queued-plus-idle definition found no ordinary control states. Excluded that seed and its pilot outcomes from the follow-up.
+
+## [2026-12-04] preregister | F7 exchange study with anticipatory controls
+- Registered ordinary controls as decision states with no local queue but visible incoming or unfinished-upstream work at a node. Captures retain local queues, incoming tasks and unfinished upstream work throughout the trace.
+- Reserved a new, disjoint training set and froze the corrected capture/replay sources before running its pilot.
+- Before full outcomes, specified the material P99 threshold as at least 1% relative to keep-F7, using the previous registered screen's threshold. The seed-2344 run is a parity pilot and excluded from reported outcomes.
+
+## [2026-12-04] run | F7 local donor-to-queue exchange v2
+- Replaced the pilot-only ML seed 2344 with seed 2359 using metadata-only seed/window checks; the outcome reservation now has three traces per workflow. Preserved the pilot and intermediate freezes for audit.
+- Froze 265 source and input files. The 4.45 MB run bundle verified from a clean workspace before launch; no evaluation traces were opened.
+- Distributed complete traces across edge-1, edge-2 and edge-3. Edge-4 was unreachable and received no job. The first status check showed the three ML traces active with 3/15, 2/21 and 1/18 replay branches recorded; the other nine traces were pending, with no reported failures.
+
+## [2026-12-04] correction | F7 exchange capture and rerun
+- The first v2 batch reached terminal status with 9 traces complete and 3 ExCamera traces failed. Inspection found `req.plan` is a task-to-node mapping; the snapshot had serialized its task keys as node IDs. This could misplace unfinished-upstream counts in every workflow, so the first batch is preserved and excluded from registered analysis.
+- Added task-order node serialization and a regression check using a 16-task mapping; the focused test file passes 7/7 checks. Reserved 12 fresh training traces by metadata-only scanning, preserving held-out seeds 7–10, then froze the corrected sources and protocol.
+- A staging command initially invoked the old runner; verification blocked launch and no outcomes were generated. Corrected the path, refreshed the freeze, and launched the corrected batch across edge-2 and edge-3. Initial status: two ML traces running, ten traces queued, no failures.
+
+## [2026-12-04] analysis | Corrected F7 local exchange screen
+- Reconnected to edge-2, verified all 12 fresh traces complete (0 unfinished), and collected outputs from edge-2 and edge-3.
+- Audited 89 sampled states and 267 branches; 12/12 captures have valid node-indexed upstream matrices. The registered advancement rule was not met: no workflow has material conversion wins against both keep-F7 and removal on at least two traces.
+- Wrote opportunity counts, P99 and cross-host MB/completion results, trace examples and the paired-location follow-up rationale to [[f7-replica-exchange-study-v2-corrected-results]]. No transformer training or formal evaluation was started.
+
+## [2026-12-04] preregister | F7 paired-location replay
+- Registered a fresh same-state four-branch test: keep, each of two local conversions alone, and both together.
+- Fixed ExCamera's `encode`→`rebase` direction and MapReduce's `shuffle` recipient before selecting fresh traces; donor and location choices use only decision-time pressure and feasibility.
+- The run is training-only, uses four fresh metadata-reserved traces per workload, and leaves held-out/evaluation traces closed. Full protocol: [[f7-paired-location-replay]].
+
+## [2026-12-04] analysis | F7 paired-location replay
+- Completed 7 eligible traces and retained one ExCamera no-pair trace; all 28 full branches passed same-state/cohort checks and native replay parity.
+- Neither ExCamera nor MapReduce met the registered repeatability threshold; A+B did not beat the better single conversion by 1% on any trace.
+- Wrote trace-level P99 and cross-host MB/completion results to [[f7-paired-location-replay-results]] and `output/data-analysis/f7-paired-location-replay.csv`. No transformer training or evaluation runs were started.
+
+## [2026-12-04] analysis | Gated-policy P99 evidence
+- Compared all original 12 matched MapReduce traces by workflow P99, per-function queue tails, moves and conversion counts; saved the derived table in `output/data-analysis/f7-gated-twelve-trace-analysis.csv`.
+- Documented instrumentation limits and kept the later 12-trace replication and exploratory grouped interventions distinct in [[f7-gated-twelve-trace-analysis]]. No new runs or evaluation traces were opened.
+
+## [2026-12-04] preregister | Gated-policy trajectory capture
+- Registered four fresh matched MapReduce development traces, full-cohort trajectory instrumentation and arm-specific uninstrumented parity controls in [[f7-gated-trajectory-capture]].
+- The study is descriptive; future burst and final-tail information are outcomes, and a signal's action-ranking value requires a subsequent disjoint comparison.
+
+## [2026-12-04] analysis | Gated-policy trajectory capture
+- Completed four fresh MapReduce trace pairs; all eight instrumented arms reproduced their uninstrumented metrics and event hashes, and matched cohorts, arrivals, initial layouts and service-draw hashes across arms.
+- Wrote matched P99, slow-workflow stage and node, accepted-conversion and donor-pressure observations to [[f7-gated-trajectory-results]]. No validation or held-out trace was opened and no model was trained.
+
+## [2026-12-04] preregister | Frozen local-conversion scorer
+- Registered a fixed score combining recipient/donor work, cold-start and time to the next re-layout, with fresh matched keep-versus-convert replays and explicit tie/stop criteria: [[f7-conversion-simple-scorer]].
+
+## [2026-12-04] analysis | Frozen local-conversion scorer
+- Completed four fresh traces and 16 matched action comparisons, each with a native parity control; source freeze and complete request cohorts verified.
+- The registered advance rule failed: 13 ties, 2 material wins, 1 harm; the score ranked one of three non-ties correctly. Documented the sign-only timing limitation and whole-workflow trade-offs in [[f7-conversion-simple-scorer-results]]. No transformer was trained and evaluation traces stayed closed.
+
+## [2026-12-04] diagnostic | Three material conversion cases
+- Registered outcome-selected reconstruction of the three material training states with same-prefix, stored-metric and full-cohort checks in [[f7-conversion-three-case-diagnosis]]. No new policy or evaluation trace is used.
+- Reconstructed all three forced branches with matching stored P99 and cohort outcomes. Later action sequences and layout snapshots diverged in the two largest effects; recorded tail-cohort and donor evidence, and distinguished the nominal re-layout deadline from actual callback timing. No comparator was tuned.
+
+## [2026-12-04] preregister | Timing-aware F7 replica conversion
+- Registered a fresh metadata-only MapReduce development split, an explicit minimum-useful-lifetime and pressure-benefit rule, matched keep/convert replays, and a conditional short-sequence stage in [[f7-timing-aware-conversion]].
+- The rule replaces scenario-rate demand with a frozen, past-only planned-arrival estimate shrunk toward the configured rate; actual re-layout callback times remain outcomes. Formal evaluation remains closed.
+
+## [2026-12-04] amendment | Timing-aware conversion signal
+- Before freezing or opening outcomes, refined the recent-demand feature to count distinct tasks when they first become ready at their actual queued node; the separate unfinished-work term already includes tasks still blocked on upstream dependencies. Updated the preregistration and tests accordingly.
+- Revalidated all eight reserved scenario windows against their seed-derived Azure rows and offsets. The metadata scan and window check opened no outcome metrics; the four formal evaluation seeds remain closed.
+
+## [2026-12-04] measurement fix | Timing-aware conversion preflight
+- The first launch was rejected before scenario construction because an inherited replay helper validated only its earlier study identifier. Zero simulation runs started and no outcome files were written; all four refusal records and the superseded pre-outcome freeze were preserved under the ignored results directory.
+- Updated the adapter to supply the new reservation reader explicitly; focused boundary/history tests pass. No trace or state was substituted.
+
+## [2026-12-04] measurement fix | Capture installer binding
+- A second launch failed before the simulator event loop because the adapter called the capture installer through the module attribute it had just replaced, causing recursion. All four failure records were preserved as preflight attempt 2; no simulator event loop or outcome file was produced.
+- Bound the original installer before monkeypatching, reran the focused tests, and refreshed the pre-outcome source freeze. Reserved windows are unchanged.
+
+## [2026-12-04] measurement fix | Transfer-only logging cost
+- Stopped the first reserved trace capture at simulated t=497.69/1560 s after identifying that container-time integration, not required by the registration, scans every instance on every event. The partial status and heartbeat are preserved as preflight attempt 3; no complete result or replay was written and no state was substituted.
+- Changed only the measurement path to retain same-host/cross-host transfer totals while skipping container-time integration. This does not change policy decisions; event-hash and metrics parity remain mandatory. Focused tests pass and the implementation was re-frozen before restarting the same seed.
+
+## [2026-12-04] measurement fix | Capture result packaging
+- The reserved seed's simulator pass reached result packaging, where the inherited wrapper expected `recorder.selected`; the custom recorder exposed the same mapping only as `samples`. The run failed before its capture artifact was saved. Preserved the failed status and heartbeat as preflight attempt 4; the original seed remains assigned and no replacement trace was chosen.
+- Added the compatibility alias and a regression test, then refreshed the pre-outcome source freeze. The next attempt uses the same reserved trace.
+
+## [2026-12-04] measurement fix | Non-finite layout diagnostic
+- Strict JSON rejected a non-finite value in an additional scheduled-layout `switch_log` snapshot after the simulator pass. The base result writer already sanitizes these diagnostic fields; the extra snapshot had not. Preserved the failed status and partial compressed capture as preflight attempt 5; no outcome was accepted and the same reserved trace remains in use.
+- Applied the existing recursive safe-value conversion to this diagnostic and added a regression test. Focused tests pass; refreshed the source freeze before retrying.
+
+## [2026-12-04] measurement fix | Paired replay summary
+- The first keep/convert replay pair completed its matched replay checks and both branch files were saved, but summary generation stopped because the workflow-wait helper indexed a simulator `Scenario` object as a dictionary. No pair summary or study conclusion was produced.
+- Updated the helper to support the actual model objects, added a regression test, and made resumption validate and reuse only complete saved branch pairs. The sampling rule, score, action thresholds and reserved traces are unchanged; the original failed status and artifacts are retained.
+
+## [2026-12-06] result | Timing-aware conversion Stage 2
+- Completed the four registered MapReduce traces and 28 matched keep/convert pairs; recorded per-trace P99, pair outcomes and the preregistered gate in [[f7-timing-aware-conversion]].
+- The Stage-3 gate failed: 20/28 pairs were ties, but only 2/20 ties (10%) had a near-immediate same-node/same-recipient replacement (required ≥50%). Kept the four reserved sequence-test traces closed and stopped before transformer training.
+- After the attached long-run session ended without a saved simulator exception, added 30 s status heartbeats and per-branch atomic checkpoints so a resumed pair reuses any completed branch. Focused runner tests pass; the registered policy, thresholds, trace reservations and outcome definitions are unchanged.
+
+## [2026-12-06] diagnosis | Timing-aware conversion on seed 2390
+- Reconstructed original F7 on all four consumed MapReduce seeds, matched stored hashes and metrics, and paired workflow and stage timings by request ID in [[f7-timing-aware-conversion-results]].
+- Moved the previously appended outcome write-up to this results page and restored the registered protocol to its frozen SHA-256. The registered stop decision stands.
+
+## [2026-12-06] diagnosis | Recipient and donor pressure signals
+- Compared eight saved material conversion states using queued shuffle workflows, map-branch progress, active joins, donor-stage backlog and time to nominal re-layout. Added the descriptive table and reproducible summary CSV to [[f7-timing-aware-conversion-results]].
+- The signals distinguish some contrasting cases with similar queue counts, but not all low-queue wins and harms. The eight states are descriptive and do not justify a learned threshold or model.
+- Parser audit found that planned future locations must be read from `plan`, and task-trace task IDs are in the third field. Regenerated the feature table over all 28 saved strata and added a past-only map completion plus transfer estimate. Earlier feature counts from this post-hoc script are superseded; the registered study results and stop decision are unchanged.
+
+## [2026-12-06] preregister | Shuffle-convergence early warning
+- Registered a fresh four-trace MapReduce validation of decision-time recipient convergence and donor pressure, with the F7 conversion hook forced to `keep` throughout.
+- Reserved trace windows from result and reservation identifiers only; the fixed sampling strata, past-only residual/transfer estimate, parity gate and advance thresholds are recorded in [[f7-shuffle-convergence-early-warning]]. No conversion choice or transformer training is part of this study.
+
+## [2026-12-06] result | Shuffle-convergence early warning
+- Completed observer-only validation on reserved seeds 2400–2403; all four matched native F7 exactly and completed all requests.
+- Recipient forecasts were 26/26 positive; donor precision was 150/271 (55.4%), below the registered 70% gate. All 121 donor false positives started elsewhere without a logged request-mover relocation; the capture does not distinguish late-binding from re-layout destination changes.
+- Applied the preregistered stop decision. No conversions or transformer training; results and interpretation are in [[f7-shuffle-convergence-early-warning-results]].
+
+## [2026-12-06] diagnostic | F7 destination lineage for shuffle forecasts
+- Replayed only consumed seeds 2400–2403 and captured each forecast task's live plan/assignment at the exact callback, plus later late-binding, re-layout, reroute, move, and start events.
+- All four replays matched stored event and service-draw hashes and completed their request cohorts. For 271 unique donor task/candidate pairs, 121 were redirected by late binding before start; 150 started at the candidate. All 26 recipient pairs started at the candidate. No sampled destination change was attributed to re-layout, mover, or no-replica reroute. Documented the saved active-snapshot plan mismatch separately in [[f7-shuffle-destination-audit]].
+
+## [2026-12-06] preregister | Route-aware F7 shuffle-demand forecast
+- Registered a new observer-only MapReduce validation that previews F7's late-binding destination from decision-time state, measures demand at that predicted route, and enforces exact callback-time task/node consistency before accepting any new outcome.
+- The four fresh windows will be selected from metadata only; no new outcomes have been opened. Protocol: [[f7-shuffle-route-aware-preregistration]].
+
+## [2026-12-06] amendment | Route-aware F7 destination capture
+- Audited the active F7 configuration before opening reserved outcomes: `late_bind=True`, `join_bind=False`. The amended protocol previews the native single-parent late-bind rule and treats multi-parent tasks as retaining their arrival-time plan; later re-layout, move, and no-replica reroute changes are recorded as outcomes.
+- Implemented the side-effect-free route preview and same-callback consistency gate. The preview is being checked against consumed seed 2400 before the four reserved traces are opened.
+
+## [2026-12-06] result | Route-aware F7 shuffle-demand forecast
+- Passed the consumed-seed parity gate after fixing plan-mapping handling; focused preview checks passed. Ran all four frozen traces 2405–2408 with exact native-observer parity and complete request cohorts.
+- The late-bind preview matched 210/296 choices (70.9%) and F7 changed the arrival-plan route in 101/296. Multi-parent plans were unchanged through first start in 29/29 sampled tasks; no sampled re-layout, request-move, or no-replica reroute changed a destination before start.
+- Early warning predicted before the next nominal re-layout for every sampled recipient and donor task. Although the numeric accuracy thresholds passed, the signal had no negative predictions and could not distinguish when to act from when to keep. Stopped before an action-value experiment or transformer training; results: [[f7-shuffle-route-aware-results]].
+
+## [2026-12-06] diagnosis | Recipient benefit and donor cost in saved conversion replays
+- Calculated decision-time recipient and donor pressure changes for all 28 saved keep/convert states, joined them to distinct queued/near-ready workflow counts, and compared the net estimate with paired full-run P99 outcomes.
+- The estimate ranked a material win above a harm in 5/15 cross-outcome pairs (33%). Without seed 2390 there were two wins, no harms and 18 ties, so ranking could not be assessed outside the motivating trace. Recorded the full table and limitations in [[f7-timing-aware-conversion-results]]; machine-readable rows and reproduction script are under `output/data-analysis/f7-timing-aware-conversion/`.
+- This is a descriptive reanalysis of consumed outcomes; no decision threshold, policy, or fresh evaluation was selected.
+
+## [2026-12-06] analysis | Streamed conversion task starts and tail membership
+- Streamed task and request records from all 56 saved keep/convert branch files for the 28 matched states; compared captured-state start estimates with observed branch starts and node consistency, then counted crossings of each keep-branch P99 cutoff.
+- Across recipient task-state observations, 73/211 started earlier under conversion (mean paired start shift −0.091 s); donor starts were nearly unchanged on average. P99 remained 5 material wins, 3 harms and 20 ties; without seed 2390, 2 wins, 0 harms and 18 ties.
+- Tail-crossing counts are repeated state-pair observations, not unique workflows. Documented estimator and routing limits and saved row-level CSV plus streaming script in [[f7-timing-aware-conversion-results]]. No new runs or transformer training.
+
+## [2026-12-06] preregister | F7 task move versus local conversion
+- Registered a matched MapReduce/HOST-1 study at F7's existing 4-second mover callback, comparing native F7, one queued-task move to an existing same-host or cross-host replica, and one feasible local donor conversion. The protocol is [[f7-task-move-vs-convert]].
+- The consumed seed-2388/2390 workflow timeline table remains descriptive and is the Stage-1 evidence; it does not select or tune the new action scorer. Fresh traces are reserved from identifiers only, with a consumed-trace parity pilot before any fresh outcomes.
+- No fresh trace outcomes have been opened. Formal evaluation remains closed.
+
+## [2026-12-06] measurement amendment | Native-equivalent parity control
+- The first consumed-trace pilot passed native-versus-instrumented metrics and event-hash parity, but its explicit native-equivalent action could not be selected because none of the four sampled states was moved by native F7.
+- Updated only the pilot-control selector to use any callback state where native F7 actually moves a task. Preserved the failed attempt and heartbeat. The fresh sample, action scorer, reservation, and outcome rules are unchanged; no fresh outcomes were opened.
+- Wrote a new source freeze that references the original freeze by hash. The amended protocol is documented in [[f7-task-move-vs-convert]].
+
+## [2026-12-06] measurement amendment | F7 solution-application hook
+- Code inspection showed that frozen7 does not use `O3SimAdjuster.rebalance_step` for its native request moves. The actual task destinations are returned in `Sol.rnode` by `inner.run` and applied by `Sim.apply_solution`.
+- Updated capture and intervention to operate on that returned solution immediately before application. A task move now changes one `rnode` entry and is applied by the normal simulator path; conversion exchanges one named idle donor locally and carries the same count delta through the F7 solution.
+- The previous two consumed pilot attempts are retained as measurement failures. The reserved Stage-4 traces remain unopened. A fresh pre-outcome source freeze will be created only after focused tests and wiki lint pass.
+
+## [2026-12-06] measurement amendment | Exact F7 route-map capture
+- The v3 parity pilot again failed to select a native-moved task. A consumed-seed probe confirmed that the ordinary MV-4 route exists in `Sol.rnode` before `Sim.apply_solution`; the queue traversal used by the sampler failed to recover that task reliably.
+- Updated capture to index the exact route map by request/task IDs at `Sim.apply_solution` entry, and apply the one-action intervention to that same solution. The probe stopped at its first move and opened no full-run outcome.
+- Preserved the failed v3 pilot as a measurement issue in `results/host-network/f7-task-move-v1/parity-pilot-attempt3.json`. The reserved traces remain sealed; v4 still requires focused checks, a source freeze, and consumed-seed parity.
+
+## [2026-12-07] measurement amendment | Donor-instance identity in matched replays
+- The v4 observer captures completed on reserved seeds 2409, 2410, 2411 and 2413; the first cross-host move branch completed on each. All four conversion branches failed because `Sim.Instance.token` is not unique (each instance had token 0), so a token lookup could return a busy instance instead of the selected idle donor. The failed artifacts are preserved; their performance metrics were not inspected.
+- Added v5 replay code that re-resolves the donor with the same deterministic donor rule at the matched callback, records its list index, and keeps outputs under a separate versioned path. Also corrected mover-pass reporting to derive from saved pass records. The action rule, candidate score, strata and reserved traces are unchanged. Stage-5 conditional and formal-evaluation traces remain sealed.
+- Focused validation, v5 freeze, and a consumed-trace pilot are required before rerunning Stage 4. Protocol: [[f7-task-move-vs-convert]].
+
+## [2026-12-07] result | F7 task move versus local conversion Stage 4
+- Completed the v5 parity-checked matched replay on four reserved MapReduce development traces: 4/4 captures, 16 sampled states, 32/32 branches, all full cohorts completed. V4 branches with failed donor identity resolution remain preserved and excluded.
+- Cross-host task moves yielded 0 material P99 wins, 0 harms and 16 ties. Local conversion yielded 2 wins, 0 harms and 14 ties; both wins were in one seed-2409 Map-to-shuffle burst. The two cases had lower shuffle waits and fewer later moves, but slightly higher cross-host MB/completion and a 0.703 s largest individual workflow loss.
+- Applied the preregistered gate: no move-policy wins across traces, so stop before Stage 5 and keep its conditional traces closed. Full results and limitations: [[f7-task-move-vs-convert-results]].
+
+## [2026-12-07] analysis | Saved HOST-1 placement locality audit
+- Audited the four-workload Graph–Set sensitivity runs, F7 placement-headroom search, Video placement studies, and ExCamera candidate bank without opening fresh outcomes or training.
+- Across 18 condition/seed pairs per workload from two seeds, Graph–Set mean cross-host MB/completion rose in all four workloads. Four ML pairs had at least 10% less traffic with no P99 increase. The consumed ExCamera bank had no candidate meeting the fixed 10% traffic-reduction threshold within 0%, 2%, or 5% P99 tolerance.
+- Decision: insufficient saved data to determine whether a frozen scorer can select recurring useful placements. Documented missing candidate, no-op, feature-lineage and placement-lifetime fields in [[f7-placement-locality-bounded-analysis]].
+
+## [2026-12-07] diagnosis | ML locality contrast on seeds 447 and 448
+- Inspected saved F7 and Graph–Set per-re-layout records across capped/uncapped 0.5-load and cold-start conditions. Graph–Set layouts differed at all 16 entries, while its feasible replica count was short by one at 14/16 decisions on seed 447 and 16/16 on seed 448.
+- Seed 447 reduced cross-host MB/completion in four qualifying sensitivity cells, with overlapping capped/cold-start variants; seed 448 increased it in every inspected condition. Move and relocation totals also differed, especially under uncapped load.
+- The saved comparison changes realized counts as well as layouts, so it cannot isolate placement as the cause. Added per-condition deltas and this confound to [[f7-placement-locality-bounded-analysis]]. No new outcomes or training.
+## [2026-12-07] preregistration | Count-matched ML placement
+- Initially registered 18 reused-seed ML cells (seeds 447–448, nine saved sensitivity settings) before running the controlled comparison.
+- F7's saved realized per-function counts and re-layout times are the fixed offline control; F7 router, mover, lifecycle and other behavior remain common.
+- Exact saved-F7 parity, exact count/time matching, feasibility and request-cohort identity are stop gates. No held-out seeds or training are involved.
+- Protocol: [[hsp-count-matched-ml-placement]]
+
+## [2026-12-07] result | Count-matched ML placement
+- Four focal capped/uncapped ρ=0.5 pairs completed with exact F7 parity and exact per-function count/time matches; all candidate layouts were feasible and distinct.
+- P99 and cross-host MB/completion worsened in all four candidate pairs; each run had one feasible-packer fallback at its first re-layout. Remaining unrelated cells were stopped after the focal set; a ρ=0.7 F7-only control replay was interrupted before the candidate arm.
+- The scope was narrowed after observing the four focal pairs, so record the result as exploratory, not confirmatory. Full evidence and limits: [[hsp-count-matched-ml-placement]].
+## [2026-12-07] preregistration | Feasible placement action interface
+- Registered a saved-state feasibility and action-coverage audit of no-change, single-replica moves and exchanges on the consumed ML 447–448 traces, capped and uncapped ρ=0.5. No training or new outcomes.
+- Protocol: [[count-matched-action-interface]].
+
+## [2026-12-07] result | Feasible placement action interface
+- All 64 saved states offered a feasible alternative; distinct actions including keep ranged from 55 to 64 per state, with no count or capacity violations. This establishes coverage only.
+- Audit and limitations: [[count-matched-action-interface]].
+## [2026-12-07] preregistration | Matched placement action replay
+- Registered four fresh ML development traces and a fixed keep/move/swap bank at the first measured re-layout. A ≥1% P99 gain on at least three of four traces is required to proceed; best-of-bank is hindsight.
+- Require matching decision prefix and a native F7 parity gate; protocol: [[count-matched-action-replay]].
+
+## [2026-12-07] result | Matched placement action replay
+- Four traces completed and native keep-branch parity passed; each offered two swaps and no feasible single move. None achieved the 1% P99 gain threshold.
+- The first pass lacked an accepted-target capture. A repeated pass confirmed each proposed target passed the controller gates unchanged and reproduced each branch event hash. The preregistered headroom gate fails; stop this one-swap neighborhood. See [[count-matched-action-replay]].
+
+## [2026-12-07] preregistration | Bounded Graph–Set DRL router
+- Registered a MapReduce-only pilot: verify zero-head parity, train a Graph–Set actor-critic with PPO on three metadata-reserved training traces, then compare once on three separate development traces.
+- Advance only if DRL lowers paired P99 by the registered margin, remains within the registered F7 range, and stays within the request-move limits. Held-out seeds 7–10 remain excluded.
+- Protocol: [[drl-graph-set-router]].
+
+## [2026-12-07] result | Graph–Set DRL router parity gate
+- Metadata-only reservation chose training seeds 4000–4002 and separate development-check seeds 4003–4005. No development outcomes were read.
+- Zero-output Graph–Set routing matched every completion-time decision and the complete event hash on both ML and MapReduce seed 1307. The registered parity gate passed; no training or development-check run has started yet.
+- Full per-run records: ignored `results/host-network/drl-graph-set-router-v1/parity/`.
+
+## [2026-12-07] result | Frozen Graph–Set DRL router development check
+- Training on MapReduce seeds 4000–4002 completed; checkpoint and freeze hashes were verified before opening development seeds 4003–4005. Held-out seeds 7–10 remained closed.
+- All nine paired development runs completed with matching arrivals, initial layouts and completed request cohorts. DRL's geometric-mean P99 was 0.9962× completion-time (below the required 0.97× gain threshold), 1.0115× F7; moves were 1.0423× completion-time. The registered decision is STOP.
+- Results and per-seed absolute mean/P50/P99: [[drl-graph-set-router-results]]. The development split is consumed and must not be used for tuning.
+
+## [2026-12-07] audit | F7 placement locality saved-data update
+- Integrated the 12-trace ExCamera P99-only validation: candidate headroom passed on 5/12 (registered gate 8/12), frozen scorer pooled P99 gain was 0.26% with a bootstrap interval spanning zero, and cross-host MB/workflow was effectively unchanged as a diagnostic. Stop this registered candidate neighborhood.
+- Added fresh matched ML swap results (no ≥1% P99 gain on four traces), adverse reused-seed count-matched ML results, no-op/candidate-label counts, and the decision-time feature provenance audit. Kept broad sensitivity feature lineage marked unverified where records do not permit checking it.
+- Overall decision remains insufficient saved candidate-level evidence for all four workloads; no new outcomes or training were run. Updated [[f7-placement-locality-bounded-analysis]].
+
+## [2026-12-07] audit | Archived Video and MapReduce candidate branches
+- Located the omitted `results/host-network/joint-candidate-pilot/`: 18 captured states and 46 complete alternatives across Video/MapReduce, seeds 421–423. Verified the replay prefix guard, original F7 controls, arrivals, completion cohorts and paired P99 calculations; no candidate was an F7-layout no-op.
+- Extracted raw paired metrics to `output/data-analysis/host1-video-mapreduce-paired-p99.csv`; corrected the prior audit statement that these candidate-level branches were absent. P99 remains descriptive because the pilot registered traffic reduction with a ±2% mean/P99 guard, not P99-only optimization.
+- No fresh outcomes or training were run. Updated [[f7-placement-locality-bounded-analysis]].
+
+## [2026-12-07] preregister | Fresh HOST-1 locality-scoring comparison
+- Reserved development seeds 434–439 for MapReduce primary and Video replication at low/medium/high demand using metadata-only filenames and reservation/manifest seed fields; formal seeds 7–10 remain closed.
+- Froze candidate generation, feature-only and Graph–Set scorer artifacts by SHA256. Registered cross-host MB/completed workflow as the objective and full-run P99 ≤2% over matched F7 as the hard guard; no outcomes were opened and no runs/training launched.
+- Full protocol and stop/advance rules: [[host1-locality-fresh-comparison]]. Reservation record: `results/host-network/host1-locality-fresh-comparison-v1/trace-reservation.json`.
+
+## [2026-12-07] result | Fresh HOST-1 locality-scoring comparison stopped
+- Ran 30 of 36 reserved development cells on the hub after the other laptops returned `No route to host`; all completed cells passed captured-prefix, arrival and matched-cohort checks. The first MapReduce cell had 7,557/7,557 completed requests in all arms.
+- Stopped at Video seed 438 low demand when the frozen candidate generator raised `Insufficient overlap gain` during post-solve validation. Five later cells were not launched; no replacement, generator repair or further outcome analysis was performed.
+- Preserved partial cells and wrote `results/host-network/host1-locality-fresh-comparison-v1/run-status.json`. The registered pooled comparison is incomplete; formal seeds 7–10 remained closed and no training/tuning occurred. See [[host1-locality-fresh-comparison]].
+
+## [2026-12-07] preregister | Corrected HOST-1 locality-scoring comparison
+- Registered a separate v2 study that rejects and records solver candidates failing the overlap postcondition while retaining F7 as the explicit control; no relaxed thresholds or trace substitutions.
+- Metadata-only scan of result filenames and reservation/manifest seed fields under `results/` and `~/testbed-results/` reserved seeds 450–455 for MapReduce and Video at low/medium/high demand. Seeds 434–439 and 440–448 are excluded; held-out seeds 7–10 remain closed.
+- Froze the scorer checkpoints, candidate generator, runner, HOST-1 model and simulator/F7 inputs by SHA-256. No v2 outcome run or training has started. Protocol: [[host1-locality-fresh-comparison-v2]].
+
+## [2026-12-08] result | Corrected HOST-1 locality-scoring comparison
+- All 36 cells completed on the hub, with 77 deduplicated full runs and no integrity failures. The postcondition-rejection path was not triggered; 27 solver attempts fell back without producing a candidate.
+- MapReduce feature-only retained F7 in all cells; Graph–Set changed every layout but did not reduce cross-host MB/completion and violated the P99 guard once. Video effects were mixed, with one guard violation per scorer. Six-seed paired intervals did not establish traffic reductions.
+- Applied the registered decision: stop this candidate/scoring family. Raw results and analysis are saved with the v2 reservation; no retraining or formal-seed use. See [[host1-locality-fresh-comparison-v2]].
+
+## [2026-12-08] query | Routing-aware HOST-1 candidate coverage
+- Compared saved v2 candidate-bank coverage and guarded selections, and proposed a Video-first full-bank comparison to separate candidate generation from selection. See [[host1-routing-aware-locality-next-study]].
+- Set +5% P99 as the proposed fresh study's primary guard and +2% as a secondary reading. The retrospective check added no Video traffic-saving alternatives and added two MapReduce alternatives across the same six states. The completed v2 decision still uses its registered +2% guard.
+
+## [2026-12-08] preregister | Routing-aware HOST-1 locality headroom
+- Reserved fresh development seeds 456–461 for Video primary and MapReduce replication at medium and high demand using filenames and reservation/manifest metadata only. No outcomes were read; held-out seeds 7–10 remain closed.
+- Froze the fresh study's 5% P99 guard, 10% minimum cross-host MB/completion reduction, five-candidate budget and four-of-six-seed recurrence rule in advance. The candidate generator and runner must be frozen by checksum before outcomes open. No runs or training have started.
+
+## [2026-12-08] preregistration-amendment | HOST-1 routing-aware candidate bank
+- Clarified before outcomes that the first re-layout is at 12 s; routed history uses only the available prefix from simulation start through decision time, with its duration recorded and no future padding.
+- Fixed five candidate slots remain unchanged; infeasible or duplicate slots are recorded empty.
+
+## [2026-12-08] results | HOST-1 routing-aware candidate bank v1
+- Implemented and checksum-froze the five-slot candidate generator and matched full-run replay runner before opening outcome branches.
+- Completed all 24 registered Video/MapReduce × seeds 456–461 × medium/high states: 79 complete branches, zero failures, matched prefixes/arrivals/cohorts.
+- Video recurrence gate failed: qualifying candidates at both demand levels occurred on only seed 461 (1/6; registered minimum 4/6). Close this candidate family; do not train on this bank.
+- Result tables and per-cell files: [[host1-routing-aware-locality-next-study]].
+
+## [2026-12-08] correction | HOST-1 routed candidate ranking
+- Saved-bank audit: target changed in 23/24 states, cross-host pair in 18/24; 420/420 tested moves toward the wrongly chosen targets exceeded capacity, including 37 also exceeding the move budget.
+- The prior v1 decision does not close the intended routing-aware candidate family. Registered a corrected comparison on fresh seeds 462–467: [[host1-routing-aware-locality-corrected]].
+
+## [2026-12-08] results | Corrected HOST-1 routed candidates
+- Completed 24 matched Video/MapReduce states on seeds 462–467 with applied-layout, request-ID and keyed service-draw checks; no failed branches.
+- The Video recurrence gate failed: zero seeds met the threshold at both demand levels; close this tested candidate family. See [[host1-routing-aware-locality-corrected-results]].
+
+## [2026-12-09] preregister | HOST-1 Video later re-layout capture v2
+- Marked the first seeds 468–473 capture invalid for opportunity analysis: its observer could associate a scheduled transfer with an unrelated event. Simulation parity had passed, but that does not validate handoff attribution.
+- Reserved fresh Video trace seeds 474–479 using only seed and source-window metadata; 19,061 result files and 63 reservation manifests were scanned, with no matching seed/reservation entries and no outcome values used.
+- Preserved the original 1.0 MB / 10% path threshold, 60-second history, HOST-1, and 3-of-6 recurrence gate. The corrected observer records state handoffs at actual arrival processing and includes completed-request-ID plus scheduled/delivered event parity checks.
+- No corrected outcome cell has been opened; implementation freeze and parity pilot are pending.
+
+## [2026-12-09] results | HOST-1 Video later re-layout capture v2
+- Completed all 12 registered cells on seeds 474–479 at medium/high demand; all 16 callbacks per cell and every parity/accounting check passed.
+- Delivered-state observation recorded 7,195–13,400 state events per cell with zero unmatched or pending state events.
+- Later-callback feasible-exchange recurrence was 1/6 medium traces and 3/6 high traces; the registered gate required at least 3/6 at both levels. Coverage was 6/6 per level, so the tested later-callback variant is closed.
+- The frozen routed-exchange generator selected a qualifying feasible path in 0/6 medium and 2/6 high traces. No layout replay, P99 treatment effect, or transformer study was run.
+- Results: [[host1-video-later-relayout-capture-v2-results]]; invalid v1 observer batch is retained and excluded.
+
+## [2026-12-09] cleanup | Superseded raw experiment traces
+- Removed 10 full event-trace files (1.39 GB) from the older transformer-sensitivity trace diagnostic after confirming each had a paired compact summary; retained all summaries and a SHA-256 deletion manifest.
+- Compressed 26 historical November testbed JSONL logs in place as verified `.jsonl.gz` archives; the event data remains recoverable.
+- Root filesystem use fell from 96% (2.4 GB available) to 91% (5.4 GB available). Current HOST-1 results, raw inputs, and the documented lambda sensitivity data were retained.
+## [2026-12-09] preregister | F7 one-replica release capacity screen
+- Registered the saved HOST-1 CAP-W2 nominal-load-0.5 F7 cells (three independent source traces per workflow) before calculating the Step 2A saving ratios.
+- Froze the 5% capacity reduction and +5% P99 guard, the two-of-three recurrence rule, missing-data policy, and stop after Step 2A if its one-absent-replica ceiling falls below 5%.
+- See [[f7-one-replica-release-capacity]].
+
+## [2026-12-09] preregister | F7 cumulative replica release
+- Registered a new, cumulative sizing/lifecycle variant after the single-replica ceiling failed: twelve concurrent held releases, four new releases per scheduled callback, 180-second retention with observed-pressure safety exits.
+- Froze the eligibility, ranking, full-run 5% capacity reduction and +5% P99 guard, two-of-three recurrence rule, parity gates and two-hour per-cell stop before opening policy outcomes. The 12 consumed HOST-1 F7 traces are exploratory development cells; held-out traces remain closed.
+- See [[f7-cumulative-release-policy]].
+
+## [2026-12-09] preregister | F7 cumulative-release fresh replication
+- Reserved three disjoint matched ML/MapReduce Azure trace windows from metadata only: seeds 5000–5002; scanned 19,077 result metadata files and 62 reservation manifests. No outcome values were read; held-out seeds 7–10 remain excluded.
+- Froze the prior policy (12 concurrent holds, four new releases per callback, 180-second retention), HOST-1/CAP-W2 setup, six paired workload/seed cells, 5% capacity saving plus 1.05× P99 guard, two-of-three recurrence per workload, and two-hour cell stop.
+- Registration and reservation are complete. No fresh outcome cells have been launched.
+- See [[f7-cumulative-release-replication]].
+
+## [2026-12-09] preregister | F7 cumulative-release higher budget
+- Existing log inspection showed all 18 previous traces reached the 12-hold cap and all eligible callbacks used four release slots. Registered a fresh test of budget 24 / eight additions per callback against budget 12 and native F7, with retention 180 s and the original P99/capacity thresholds frozen.
+- Metadata-only scan reserved matched ML/MapReduce Azure trace seeds 5003, 5005 and 5006 after scanning 19,085 metadata files and 63 manifests. No outcome values were used; held-out seeds remain closed.
+- No v2 outcomes opened yet. See [[f7-cumulative-release-higher-budget]].
+
+## [2026-12-09] results | F7 cumulative-release higher budget
+- Completed all 18 matched arms on reserved seeds 5003, 5005 and 5006 (F7, budget 12, budget 24). Request-ID hashes and completions matched across arms.
+- Budget 24 increased savings on every trace. ML gained 1.65–3.00 percentage points over budget 12 and passed the P99 guard on all three seeds. MapReduce gained 3.50–5.13 points, but seed 5003 exceeded the guard (+6.87% P99); therefore the registered higher-budget improvement rule passes for ML only, not MapReduce.
+- Fresh ML-only budget-24 replication is the next justified test; do not tune a middle budget from these consumed outcomes. See [[f7-cumulative-release-higher-budget]].
+
+## [2026-12-09] preregister | cumulative-release budget attribution
+- Froze the saved-only Stage 1 audit: callback intervals; 60/120/180-second past windows; existing 5% capacity and 1.05× P99 thresholds; no model fitting; cold-start attribution only with lifecycle-cause records; count-floor conclusions only from matched count-floor outcomes.
+- Initial field-coverage inspection found the v2 records store callback time, active hold count, selected/suppressed actions and exits, plus run-level outcomes, but not decision-time queue/upstream/arrival features or per-interval P99 outcomes. Detailed classification waits for the frozen saved-data audit; no fresh outcomes opened.
+- See [[f7-cumulative-release-budget-attribution]].
+
+## [2026-12-09] results | cumulative-release saved-data attribution
+- Audited 96 callback rows across the six consumed budget-24 traces. Logs contain callback time, active holds and selected/suppressed/exited actions only; queue, arrival, workflow-progress, interval-P99, lifecycle-cause and per-request-tail fields are absent.
+- The only guard failure is whole-run MapReduce seed 5003 (P99 ratio 1.0687); the saved data cannot locate it in an interval or test decision-time predictability. Cold-start causes and a matched count-floor comparison are unavailable.
+- Descriptive marginal savings/release ratios remain approximately flat over the two observed budget points, with the two-point caveat. Gate: FIX MEASUREMENT; Stage 2A and Stage 3 not reached; no fresh outcomes opened.
+- See [[f7-cumulative-release-budget-attribution]].
+
+## [2026-12-09] results | F7 cumulative-release fresh replication
+- Ran all six registered HOST-1/CAP-W2 cells on matched Azure seeds 5000–5002 for ML and MapReduce. Arrival and completed-request ID sets matched; no measured workflow remained unfinished.
+- The joint ≥5% capacity-savings and ≤1.05× P99 rule passed 3/3 traces for each workload. Capacity savings were 5.81–6.19% for ML and 5.53–5.77% for MapReduce; P99 changes were at most +0.61%.
+- Release policy caused many more cold starts (52–58 vs 0–6 under F7); report as a trade-off. This supports a development replication at nominal load 0.5, not a broad claim or transformer training.
+- See [[f7-cumulative-release-replication]].
+
+## [2026-12-09] results | F7 cumulative replica release
+- Frozen policy: maximum 12 concurrent releases, at most four new releases per 60-second callback, 180-second retention, and queue/past-rate safety exits. All 12 matched HOST-1 development cells completed.
+- After a runner-only observer amendment, repeated all 12 cells; every original and repeated hash and reported outcome metric matched exactly. Realized releases: 49–67 per run.
+- Joint capacity/P99 gate passed 3/3 ML and 3/3 MapReduce traces, but only 1/3 Video and 1/3 ExCamera traces. Advance only to a separately registered fresh development replication for ML/MapReduce; no transformer training or held-out traces.
+- See [[f7-cumulative-release-policy]].
+
+## [2026-12-09] measurement amendment | F7 cumulative realized releases
+- After the first 12 policy outcomes, added an observer around placement application to count selected releases realized immediately. Repeat all 12 cells; accept the observer only if event hashes, completion counts, makespans, moves, cold starts, capacity-seconds and cross-host MB match the first batch exactly. The frozen release rule is unchanged.
+- See [[f7-cumulative-release-policy]].
+
+## [2026-12-09] measurement correction | F7 cumulative release pilot
+- Native F7 and zero-release parity passed on Video seed 1 and MapReduce seed 1. A direct simulator lifecycle check confirmed immediate idle removal and the expected CAP-W2 capacity integral.
+- The first policy pilot completed but its result row was not serializable because of a NumPy boolean in the joint-pass field. Only output serialization was corrected; the policy rule remains frozen. Rerun the same cell before interpretation.
+- See [[f7-cumulative-release-policy]].
+
+## [2026-12-09] results | F7 one-replica release Step 2A
+- On 12 saved HOST-1 CAP-W2 F7 traces (three per workflow), one heaviest replica absent for the entire 900-second window could directly save only 0.650–0.813% of provisioned capacity-seconds.
+- All four workloads fail the preregistered 5% one-interval ceiling gate. Stop that tested variant before callback instrumentation or replay. A cumulative multi-release policy remains a separate, untested hypothesis; no new traces or training were opened.
+- See [[f7-one-replica-release-capacity]].
+
+## [2026-12-09] preregister | F7 per-node count-floor selection
+- Registered a frozen comparison of native F7, the existing global cumulative-release ranking, and a deterministic DAG/locality-aware per-node ranking, all under the same 12-hold/4-per-callback/180-second budget mechanics.
+- The first metadata-only reservation (v1, seeds 5007–5013) was retired before outcome runs after identifying that 16-minute scenarios would select a different Azure offset than the recorded 18-minute ExCamera segment. No outcomes used v1.
+- Corrected reservation v2 uses seeds 5014, 5015, 5016, 5018, 5019 and 5020, with exact 18-minute row/offset windows; shorter workloads consume each reserved window's first 16 minutes. Metadata-only scan: 19,094 result metadata files and 65 manifests. Held-out seeds 7–10 excluded; no outcomes read.
+- Added same-state candidate-bundle replays to test whether the frozen structural heuristic misses feasible gains. No simulation outcomes or transformer training have started.
+- See [[f7-per-node-floor-selection]].
+
+## [2026-12-09] amendment | F7 per-node count-floor trace window
+- Corrected the scenario builder to accept the exact preregistered Azure row/offset, so shorter warm-up workloads consume the reserved source-window prefix instead of silently selecting a different segment.
+- v1 remains retired; v2 is the only active reservation. Implementation parity uses consumed development seeds only; no v2 policy outcomes are launched until checksums are frozen.
+- See [[f7-per-node-floor-selection]].
+
+## [2026-12-09] parity | F7 per-node count-floor selector
+- Corrected the structural features to use a running parent's current host and the remaining nominal service estimate, as specified by the registration.
+- Rechecked observer parity against archived HOST-1 F7 event hashes on consumed seed 1 for ML, MapReduce, Video and ExCamera. Keep replay, global-rule parity, structural repeat/invariants, non-keep replay prefix/cohort/service-draw parity, decision-input source audit and deterministic tie ordering all passed.
+- No fresh v2 outcome was opened and no transformer was trained. Implementation freeze SHA-256: `d46033ed46e792659623b7132318e652929907d0799006274572c22da6436815`.
+- See [[f7-per-node-floor-selection]].
+
+## [2026-12-09] results | F7 per-node count-floor selection
+- Completed all 72 registered full-run cells and 24 observer captures across ML, MapReduce, Video and ExCamera. Each capture matched the native F7 event hash; all 493 same-state replay branches passed their prefix, cohort, keyed-service-draw and feasibility checks.
+- The structural rule met the capacity/P99 joint gate on 6/6 ML and 4/6 MapReduce traces, but only 1/6 Video and 0/6 ExCamera traces. It did not beat the global release ranking by the registered ≥1 pp margin on any trace, and the sampled candidate banks showed a qualifying selection gap on 0/6 traces for every workload.
+- Temporary releases increased cold starts and generally increased moves and cross-host MB per completion. The study does not justify Graph–Set training; held-out traces remain closed. See [[f7-per-node-floor-selection-results]].
+
+## [2026-12-10] exploratory analysis | F7 per-node release candidate-bank oracle
+- Read the 493 previously validated branches only; computed the best P99-guard-compliant bundle separately at each of 72 sampled states. The bank oracle's additional capacity saving over global/structural bundles stayed below the registered 1.0 pp margin in every state; state outcomes were not summed because branches overlap.
+- Audited the proposed count-floor comparison: the current arm already applies a temporary per-node target cap and restores F7's ordinary target on hold expiry/safety exit. No distinct persistent count-floor arm or corresponding lifecycle outcomes are saved, so that comparison cannot be inferred without new matched outcomes.
+- No fresh trace or simulator outcome was opened, and no transformer was trained. See [[f7-per-node-floor-oracle-audit]].
+
+## [2026-12-10] exploratory analysis | F7 burst/churn saved-data audit
+- Audited the existing capacity-headroom intervals, cumulative-release callback records, and per-node-release captures without opening new outcomes.
+- ML/MapReduce capacity-headroom data show pressure in 3–8 and 13–14 of 14 intervals per seed, respectively, but do not provide continuous four-workload burst/recovery histories or link pressure to an individual release.
+- Cumulative-release records identify selected callback-level node/function actions and aggregate cold-start counts, but have no per-instance lifecycle lineage, continuous substitute-capacity state, or per-release matched keep branch. Causal burst-driven/planner-churn labels are therefore unverified (0% causally labelable); Stage 0B stops at FIX MEASUREMENT.
+- No fresh outcomes, training, or tuning were performed; held-out seeds remain closed. See [[f7-churn-burst-adaptation-study]].
+
+## [2026-12-10] preregister | mixed-Poisson host-preference conflict
+- Froze 24 synthetic mixed-Poisson scenarios (seeds 9101–9124), four nodes/hosts, one replica per distinct task function, and DAG-edge-volume co-location scoring.
+- Defined conflict as the absence of any capacity-feasible combination of individually optimal workflow placements. The sequential-versus-joint simulation comparison runs only if at least three scenarios conflict.
+- See [[mixed-poisson-host-preference]].
+
+## [2026-12-10] results | mixed-Poisson host-preference conflict
+- Exact enumeration found a feasible combination of individually optimal placements in all 24 scenarios; 0/24 had a genuine capacity conflict.
+- Applied the preregistered stop rule. Sequential/joint simulations were not run because the setting showed no coordination opportunity in the frozen batch. Cross-host MB and latency are therefore unmeasured.
+- See [[mixed-poisson-host-preference]].
+
+## [2026-12-10] decision | close mixed-Poisson coordination setting
+- The user confirmed closure after the fixed batch found no preferred-placement conflicts.
+- Retain the report and frozen checker as a documented negative result. Do not extend this scenario family to manufacture conflicts.
+- Scope the closure to the tested scale: two workflows, four hosts, one replica per distinct task function, and DAGs of 3–8 tasks. Larger SeBS-scale configurations remain untested.
+- HOST-1 uses homogeneous transfer rates across host groups, so this diagnostic addresses capacity packing rather than topological preference. No rescale was run or scheduled.
+- See [[mixed-poisson-host-preference]].
+
+## [2026-12-11] scope correction | mixed-Poisson host-preference check
+- Corrected the interpretation of 0/24: the two-workflow, four-host, one-replica/function (6–16 replicas) check is underpowered for the SeBS-scale coordination question, where conflict is mechanically unlikely at the tested size. It remains closed as run and is not evidence about realistic-scale conflict.
+- The separate SeBS-scale structural check is registered as the first real test of the hypothesis; this does not reopen or alter the original run.
+- See [[mixed-poisson-host-preference]] and [[sebs-scale-host-preference]].
+
+## [2026-12-11] gate | SeBS-scale host-preference optimizer
+- Corrected the SeBS-scale registration to enforce logical-node capacities and freeze the full 1,368-cell design (57 app subsets × 24 independent capacity draws); 24 draws are reused across subsets for paired comparisons, not counted as 1,368 independent draws.
+- Exact optimizer hand-check passed: two functions, one 4 MB edge, two replicas each, capacities [2,2,4] on three nodes mapped [0,0,1]. Expected/actual optimum was 4 MB with the same four tied node allocations. The optimizer returns tied optima as a set.
+- Frozen optimizer/input hashes and SciPy/HiGHS wrapper hashes are recorded in [[sebs-scale-host-preference]]. No registered scenario cell was evaluated; wait for review before starting the batch.
+
+## [2026-12-10] preregister | SeBS-scale host-preference conflict diagnostic
+- Registered a separate static structural check over all 57 multi-application subsets of the six SeBS-Flow templates, with two replicas per function, 10 logical nodes grouped across four HOST-1 hosts, and 5–25 unit capacities.
+- Reserved capacity seeds 9201–9224 after a metadata-header-only scan of 16,707 result/manifest files found no seed-ID collisions. No placement optima or conflict outcomes were inspected.
+- The gate requires genuine conflicts in at least three independent capacity draws and at least two active application subsets before any separately registered performance study. No simulation or end-to-end outcome run has started.
+- See [[sebs-scale-host-preference]].
+
+## [2026-12-11] amendment | SeBS-scale host-preference scope and recurrence gate
+- Resolved the 57-versus-11 mismatch before outcomes: 57 is all size-2-to-6 subsets of six SeBS templates; 11 is all size-2-to-4 subsets of the four core workloads (Video, MapReduce, ExCamera, ML). The four-app universe is the registered scope; no single-app subsets are included.
+- Corrected the planned evaluation from 1,368 to 264 cells (11 subsets × 24 capacity draws), before any cell was evaluated. The 24 capacity realizations remain independent; subsets within each draw are paired.
+- A conflict is evidence only if present in at least 3/24 independent draws; fewer than 3 draws closes the direction. Results will be summarized by draw, subset, communication-intensity class, and capacity-pressure class.
+- No optimizer implementation changes or scenario runs were made in this amendment. See [[sebs-scale-host-preference]].
+
+## [2026-12-11] amendment | SeBS-scale workload scope and draw independence
+- Named the six-template universe used by the original 57 count and the four core workloads retained for the study. Trip Booking was dropped from the core comparison plan; 1000Genome is supplementary, so neither is in the registered four-app scope.
+- Clarified that seeds 9201–9224 generate 24 independently sampled pseudorandom capacity vectors from iid discrete-uniform 5–25 node capacities, not a design grid; subsets within each vector remain paired.
+- Added the interpretation sentence that passing the recurrence gate authorizes only the headroom study; the communication-intensity × packing-pressure cross-tab classifies whether conflicts are coordination-relevant. No implementation change or scenario run was made.
+
+## [2026-12-11] preregistration amendment | SeBS-scale capacity-band analysis
+- Before evaluating any scenario cell, added the requested secondary conflict-rate breakdown across the four frozen total-capacity quartiles (Q1=133.75, Q2=149.5, Q3=164.0; draw counts 6/6/7/5). The classification does not change the ≥3-of-24 gate.
+- Recomputed the fixed-input medians before outcomes: communication intensity 1.2435528333 MB/edge and packing pressure 0.1072627037. The exact tie set is represented by score-equality constraints and tested jointly, without choosing one tied layout or enumerating all ties.
+- At authorization, the reservation recorded 0/264 scenario cells evaluated; no optimizer batch cell had been run before this user prompt. The user authorized the full 264-cell batch after accepting the scope, optimizer check, recurrence gate, and interpretation rule.
+- See [[sebs-scale-host-preference]].
+
+## [2026-12-11] results | SeBS-scale host-preference conflict diagnostic
+- Ran the frozen 264-cell batch: all 11 subsets across 24 independent capacity draws. All 264 cells were jointly compatible with every app at its individual optimum; there were 0 conflicts, 0 capacity-infeasible cells, and 0 unresolved cells.
+- No independent draw was conflict-positive (0/24); every subset was 0/24. The capacity-band breakdown was Q1 0/6, Q2 0/6, Q3 0/7, Q4 0/5. The communication-intensity × packing-pressure cross-tab also had zero conflicts in all four groups.
+- Applied the registered gate: FAIL (<3/24). The multi-workflow coordination direction is closed permanently under this registered setting. No headroom study, rescale, altered subset, or training was started.
+- Pre-run checks: `git diff --check` passed; wiki lint reported 0 issues. The reservation recorded 0/264 before authorization. Runner/optimizer frozen checksums and detailed ignored result files are documented at [[sebs-scale-host-preference]].
+
+## [2026-12-11] gate | F7 multi-workflow burst Stage A
+- Reserved four fresh development seed IDs from a metadata-only scan of 19,720 result/manifest files and 69 reservation manifests: 10020–10021 for MapReduce+Video and 10022–10023 for ML+ExCamera. Seeds 7–10 remain excluded.
+- The preflight passed all four cases before outcomes: A/B per-workflow arrival records and keyed service-draw records matched byte-for-byte across mixed and corresponding alone arms; scenario/capacity and initial-layout hashes matched within each case; the burst stream had no arrival before 13 s.
+- Exactly 12 Stage A outcome runs are authorized. At log time 0/12 had started. Stage B is not authorized.
+- See [[f7-multi-workflow-burst-p99]].
+
+## [2026-12-11] results | F7 multi-workflow burst Stage A
+- All 12 reserved Stage A runs completed with no failures or unfinished post-step workflows. Runtime keyed service-draw fingerprints matched preflight; mixed/A-alone pre-burst idle states matched by function and node for all four traces.
+- The MapReduce+Video pair passed because Video P99 was +45.53% and +44.27% in its two traces; MapReduce was +4.45% and +4.26%. The ML+ExCamera pair passed for ML (+1,334.48%, +2,524.28%) and ExCamera (+89.07%, +92.54%) in both traces.
+- Before B arrived, the mixed MapReduce+Video traces had 88.86% and 88.21% idle weighted capacity; the ML+ExCamera traces had 5.21% and 10.33%. The per-function/node snapshot is retained in the ignored result directory.
+- Measured Stage A mixed-run wall times give 160-replay arithmetic costs of 1.143 h, 1.718 h, 3.725 h and 5.334 h for the four scenarios, respectively (11.92 h serial total). Stage B was not started and awaits explicit review/confirmation.
+- See [[f7-multi-workflow-burst-p99]].
+
+## [2026-12-11] preregister | F7 steady-mixed timing diagnostic
+- Registered four paired diagnostic runs on the existing Stage A cases (mr-video seeds 10020–10021; ml-excamera seeds 10022–10023). No new seeds were selected; these are paired diagnostic runs, not new independent traces.
+- The steady-mixed arm offers A and B at rho=0.4 from t=0. It preserves all Stage A A arrivals and every B arrival at t≥13, adding only a separately keyed B Poisson prefix on [0,13). It compares the same [13,613) workflow cohort with the existing step-mixed arm.
+- Frozen preflight checks cover Stage A scenario/layout and source-input hashes, byte-identical shared post-step arrivals, keyed service-draw parity, unique prefix request keys, and four complete outcomes. The comparison is descriptive and adds no threshold or gate.
+- Stage B remains unauthorized; no Stage A.1 outcome was run before this registration.
+- See [[f7-multi-workflow-burst-p99]].
+
+## [2026-12-11] gate | F7 steady-mixed timing diagnostic
+- The frozen preflight passed for all four paired cases: Stage A code, scenario/capacity, initial-layout, source arrivals, byte-identical post-13 A/B streams, keyed service draws, and unique prefix IDs all matched. The B prefixes contain 19, 14, 3, and 6 arrivals, respectively.
+- No Stage A.1 outcomes had started at the gate. The four authorized steady-mixed runs are now starting; Stage B remains unauthorized.
+- See [[f7-multi-workflow-burst-p99]].
+
+## [2026-12-11] results | F7 steady-mixed timing diagnostic
+- All four additional paired runs completed with zero unfinished post-step workflows. Scenario/layout hashes, post-13 arrival cohorts, keyed service draws, and completed request-ID sets matched Stage A; no failed or substituted trace occurred.
+- In MapReduce+Video, steady-mixed reduced Video P99 by 63.01% and 65.37% versus step-mixed, with MapReduce +3.35% and +2.80%. In ML+ExCamera, steady-mixed reduced ExCamera P99 by 14.63% and 9.65% but raised ML P99 by 21.04% and 12.43%.
+- The saved count snapshots at t=12.999 show F7 had allocated far more Video or ExCamera replicas when those workflows had pre-decision arrivals, while the incumbent workflow lost replicas. This supports a first-layout demand-history effect for Video and a shared-capacity trade-off for ML/ExCamera.
+- Code inspection corrected the callback timing: nominal re-layout thresholds 10/70 are processed at t=12/72 because adjuster calls occur on a 4-second tick. The saved 69.999/70.001 snapshots do not bracket the t=72 callback. Saved files lack task-level queue waits and completion-time bins, so the ML queue-wait and before/after-re-layout tail questions remain unidentifiable.
+- Stage B was not started and remains unauthorized. See [[f7-multi-workflow-burst-p99]].
+- Post-run checks: `git diff --check` passed; wiki lint reported 0 issues.
+
+## [2026-12-11] preregister | Video admission-trigger timing study
+- Registered a systems-only matched follow-up for MapReduce+Video on the already-consumed development traces 10020–10021. It compares saved step-F7 with one new admission-triggered F7 arm per trace; the steady-mixed results define the observed gap only. No fresh-seed or cross-workload claim is made.
+- The trigger is one immediate invocation of F7's existing re-layout when the first Video request is admitted (13.022882 s and 13.789239 s); the regular scheduled callback at 72 s, F7 routing, mover and lifecycle remain active.
+- Frozen pass rule: Video recovers at least 50% of each trace's observed step-to-steady P99 gap in both traces, while MapReduce P99 stays within +5% of step-F7 in each. Arrival, initial-layout, scenario, keyed service-draw and complete request-cohort parity are preflight gates.
+- The two outcome runs are not launched. ML+ExCamera, Stage B, training and formal evaluation are outside this registration.
+- Saved ML capacity snapshots are reported as instantaneous `busy/provisioned` values only: step 10022/10023 is 94.79/89.67% at 12.999 s and 51.35/71.95% at 69.999 s; steady is 70.78/73.46% and 94.69/94.21%. The archived files do not contain capacity-seconds or a utilization time series, nor per-request completion times. Mean/P90 utilization over the requested windows and the pre/post-72 ML tail split cannot be computed without new ML instrumentation; Stage B remains on hold.
+- ML+ExCamera is recorded as a trade-off: steady improves ExCamera P99 but worsens ML P99; step does the reverse. The cause of the ML tail is unconfirmed. The missing per-task queue-wait and before/after-re-layout records are listed as an instrumentation limitation.
+- See [[f7-multi-workflow-burst-p99]].
+
+## [2026-12-11] amendment | Video admission-trigger timing and ML instrumentation
+- Superseded the Δ=0-only trigger timing in the earlier preregistration entry. The frozen design now has Δ=12 s after the first Video arrival as the primary arm (to provide the same 12-second evidence window as the steady arm's first re-layout) and Δ=0 as a diagnostic arm. Four outcomes are registered across seeds 10020–10021; none has started.
+- Kept the Video recovery and MapReduce guard thresholds unchanged. Added the interpretation that failure of Δ=12 points next to incumbent-prioritizing global sizing or a placement constraint that one re-layout cannot undo.
+- Framed this as a systems re-layout-timing test with a simple admission trigger, not a transformer contribution. ML+ExCamera remains outside its scope.
+- Added the ML snapshot hint (step arm 51–72% busy near t=70 with full-window ML P99 33–76 s; steady arm 94–95% busy with P99 41–86 s) while retaining the explicit limitation that these point samples cannot distinguish fragmentation, count reduction or true capacity pressure. The continuous-utilization/per-task-wait requirement is recorded as the fifth instrumentation wall.
+- Stage B remains on hold; no utilization or headroom conclusion is drawn from snapshots. No runs were started.
+- See [[f7-multi-workflow-burst-p99]].
+
+## [2026-12-11] preregister | Video trigger arms and interpretation
+- Before any trigger outcome, froze Δ=12 s as the primary admission-trigger arm and Δ=0 as the diagnostic arm, across the two previously consumed MapReduce+Video traces (four outcome cells total).
+- Verified the normal re-layout path calls `O3SimAdjuster.decide(sim)` from `O3SimAdjuster.run(sim)`. The trigger will call this same decision method once at the registered event time; it bypasses the scheduler's `sim.now >= next_dec` timing gate. Frozen F7 has no separate minimum-interval guard (`event_relayout` is off). The regular `t=72` callback must remain scheduled and unchanged.
+- Precommitted interpretation: Δ=12 pass / Δ=0 fail means timing confirmed; both pass means any admission trigger helps, with evidence-delay requirement unproven; both fail means timing is not the constraint and points to incumbent-prioritizing sizing or placement constraints; Δ=12 fail / Δ=0 pass is unexpected and requires checking measurement and scheduled-callback interaction.
+- Each run will emit exactly one trigger-fire record with event time, post-decision per-function replica counts, pre-decision Video queue depths by function, and the unchanged scheduled-re-layout deadline.
+- No trigger outcome has started; the four-cell batch is authorized only after the code/input freeze and preflight checks pass. Stage B remains on hold.
+- See [[f7-multi-workflow-burst-p99]].
+
+## [2026-12-11] capture-fix | Video admission-trigger timing study
+- The first authorized batch executed the same four registered cells and logged one trigger fire per cell, but strict JSON output rejected non-finite (`NaN`) diagnostic score fields before any P99 result file could be saved. The attempt is invalid for outcome analysis; trigger logs are retained only for audit.
+- Applied a serialization-only correction that represents non-finite diagnostics as JSON `null`. The controller decision, trigger timing, arrivals, initial layouts, service draws, thresholds and precommitted interpretation are unchanged.
+- The exact four registered cells (seeds 10020–10021 × Δ=0/12 s) are being retried under a separate output directory. No replacement trace, extra cell or Stage B run is authorized.
+- See [[f7-multi-workflow-burst-p99]].
+
+## [2026-12-11] results | Video admission-trigger timing study
+- The first four-cell capture attempt ran the registered cells but failed at final JSON serialization because F7 diagnostic scores include `NaN`; no P99 result was accepted. The preserved fire logs are audit-only. A serialization-only fix mapped non-finite diagnostic values to `null`, passed a new frozen preflight, and reran the same four seed/arm cells without substitutions.
+- Valid outcomes: Δ=12 Video P99 was 29.5562/35.4596 s on seeds 10020/10021, meeting the 49.9726/52.2102 s cutoffs; MapReduce P99 was 1.22607/1.26168 s, within the 1.28093/1.28107 s guards. Δ=0 reproduced step-F7 Video P99 (72.9592/77.5628 s), failed the Video cutoffs, and passed both MapReduce guards.
+- Each cell fired once at its registered time; pre-decision Video queue depths and post-decision per-function target counts are recorded in the study page and run JSON. All paired post-step workflow cohorts completed; the scheduled t=72 callback remained active in every cell.
+- The precommitted rule selects “Δ=12 passes, Δ=0 fails”: evidence-timed re-layout is supported on these two consumed traces. This is a systems finding, not independent confirmation or a transformer result. Stage B remains on hold; no additional runs were started.
+- Post-write checks passed: `git diff --check` was clean and wiki lint reported 0 issues.
+- See [[f7-multi-workflow-burst-p99]].
+
+## [2026-12-11] preregister | Frozen placement scores across workflows
+- Registered four fresh development windows, six arms and four workflows. The primary P99 tolerance is 5% against F7 for each workload. The on/off comparison has a separate effect and recurrence gate. See [[frozen-placement-score-ablation]].
+
+## [2026-12-12] results | Frozen placement scores across workflows
+- Completed all 96 registered cells: four workflows × four reserved Azure development windows × six frozen arms. Frozen input, arrivals, keyed service-draw, initial-layout, matched cohort and completion checks passed; no unfinished requests or substituted cells.
+- All four learned-on workload P99 geometric-mean ratios passed the registered +5% F7 tolerance. The separate learned-score ablation passed only for MapReduce (on/off −30.27%, lower P99 on 3/4 traces); Video, ML and ExCamera showed no score benefit under the registered rule.
+- Learned-on mean P99 was lower than Heu, CLU and RL on all four workloads; F7 remained lower on Video, ML and ExCamera. Cross-host MB/completion was higher than F7 for learned-on on each workload.
+- Results and scope limitations recorded in [[frozen-placement-score-ablation]]; detailed per-trace report: `output/data-analysis/frozen-placement-scores.md`. `git diff --check` passed; wiki lint reported 0 issues.
+
+## [2026-12-12] clarification | Frozen placement component attribution
+- Code and per-decision layout records confirm that the Graph–Set branch shares F7's scheduled re-layout and online control path but uses its own count reconciliation/repair/fill. Realized replica counts match F7 only on MapReduce; they differ at every decision on Video, ML and ExCamera, so those F7 comparisons are not placement-only.
+- Score-on/off is the more direct ablation: same allocator with model outputs zeroed in the off arm. On/off layouts differ in all MapReduce and Video decisions, several ML decisions and some ExCamera decisions; counts match except ExCamera seed 11005. The study record now states this attribution boundary explicitly.
+
+## [2026-12-12] preregister | Outcome-supervised Graph–Set layout selector
+- Prepared the final planned development study: Graph–Set ranks a frozen bank of count-matched complete layouts from paired full-run P99 outcomes; F7's sizing, router, mover, lifecycle and scheduled callbacks remain fixed. The model trains from scratch without imitation labels or imitation-checkpoint initialization.
+- Reserved 24 training, 8 validation and 8 final-development windows from metadata only. The first reservation was retired before outcomes because 40 windows contained only 28 distinct Azure rows; v2 has 40 windows on 40 distinct rows. Manifest: `output/data-analysis/outcome-supervised-layout-v2/split-manifest.json`, SHA-256 `77e39739287b23aea91ccb9e2f5c776ea05d0aee61af45b8554a045fa6ffaa87`.
+- Frozen gates: MapReduce opportunity requires ≥2% P99 headroom in at least 8/24 training windows, including at least 3 distinct windows with a qualifying later re-layout. Learning curves use nested 6/12/24-window sets. Ridge is the primary guard; Graph–Set within 1% of Ridge reports Ridge as the practical result. Final development criteria and failure interpretations are in [[outcome-supervised-layout-selector]].
+- Feasibility from archived wall times: maximum 1,536 alternative label replays plus 128 native references and 96 final runs; about 11.31 simulator CPU-hours at historical means, or 20.17 in the workload-specific p90 stress case. The existing candidate solver's absolute 5 s cap adds at most 6.4 CPU-hours. Estimated storage is below 0.5 GB; root has 4.4 GB available. No simulator outcome, training, or final evaluation has started.
+- Saved-data note: the MapReduce −30.27% score-on/off geometric gain is concentrated in seeds 11003 and 11005 (−50.83% geometric mean together); counts matched and node layouts differed at every decision. The saved files lack per-evaluation-trace imitation error/score vectors, so checkpoint weakness on those traces cannot be assessed. See [[frozen-placement-score-ablation]].
+- Registration, split, and saved-data diagnosis are available for review. Outcome runs remain on hold until reviewed.
+
+## [2026-12-12] correction | Outcome-supervised split row overlap
+- A stricter metadata audit found that the v2 split's 40 rows were mutually distinct but 35 overlap rows observed in prior metadata or held-out seed reconstructions. Eleven overlap the retired v1 reservation; row 131 overlaps the earlier comparison and rows 76 and 193 are associated with held-out seed 7. The earlier separation was by source window, not exclusion of the whole historical source row. Retired v2 before any outcome run.
+- Started a metadata-only attempt to reserve a row-disjoint replacement; no replacement was produced or frozen. The opportunity gate and all training/evaluation remain unstarted. See [[outcome-supervised-layout-selector]].
+
+## [2026-12-12] audit | Placement split source-row provenance
+- Corrected the exclusion rule: withdrawn metadata-only reservations do not by themselves consume a row; outcomes, active reservations and formal held-out seeds 7–10 remain excluded. Of the 11 rows shared by the retired v1 and v2 reservations, preliminary metadata classification identifies rows 61 and 98 as potentially reusable and the other nine as having separate outcome records; row 193 is also associated with held-out seed 7.
+- Preliminary audit script SHA-256 `2bf215d619a412f1067303414340c1647a25ccf4ac87be62794e6fef812a7a34`; preliminary report: `output/data-analysis/outcome-supervised-layout-v3/preliminary-row-audit.json`. It scanned 19,604 JSON/JSON.GZ files and identified 100 potentially clean top-200 rows, but only inspected prefixes and cannot resolve rowless outcomes or all source provenance. The count is not verified; no v3 split or gate was launched. See [[outcome-supervised-layout-selector]].
+
+## [2026-12-12] preregister | Full-file placement source-row audit
+- Froze the full-file audit protocol in [[outcome-supervised-layout-selector]] before execution. The script `testbed/diag/audit_layout_source_rows_full.py` is SHA-256 `3afb06245feed5f7d7198460cd299f2587bbb89b3a6166a6185073c56d5e24ea`. It records complete JSON/JSONL content digests, row references, holdout rows, unresolved rowless outcomes and other-format inventory; counts are optimistic and conservative, with unresolved associations disclosed. No split or simulator run is authorized.
+
+## [2026-12-12] amendment | Full-file audit scan speed
+- The first full-file scan was interrupted before producing a manifest. Before rerunning, the script replaced repeated whole-chunk pattern searches with byte-presence checks; it still reads and hashes every byte. This broadens outcome markers conservatively to include a quoted key appearing without an immediately following colon, so it may over-exclude. Revised script SHA-256 `5d6788050ba218d72a3ba009e13ad937214b9ae53c3222e4a0fdaf875521a684`. No audit outcome was available before this amendment and no simulator ran.
+
+## [2026-12-12] audit | Full-file placement source-row results
+- The revised full-file audit read 19,868 JSON/JSONL files (30.7 GB decompressed), with zero read errors, and inventoried 4,231 unscanned other-format files. Its broad outcome marker flagged 14,464 rowless files; their provenance remains unresolved and some need not represent Azure outcomes. The optimistic count is 105/200, while conservative verified-clean count is 0/200; zero means insufficient provenance, not that every row is consumed.
+- Seven of v2's 40 rows meet the optimistic rule; 33 occur in outcome-marked files and two overlap formal holdout reconstructions. The earlier 35/40 count included metadata; the new same-file association is itself conservative. A sampling explanation is not established.
+- Script SHA-256 `5d6788050ba218d72a3ba009e13ad937214b9ae53c3222e4a0fdaf875521a684`; full row manifest `output/data-analysis/outcome-supervised-layout-v3/full-row-audit.json`, SHA-256 `1c3bd22a3d3dcb9de178d307c9fdf082523bd29c2b7bba2dbd4bdb87d12bff0c`. Deterministic output ordering is implemented; repeat execution against identical inputs remains unverified. No split, parity, simulator or training run started. See [[outcome-supervised-layout-selector]].
+
+## [2026-12-12] closure | Outcome-supervised placement provenance
+- Completed the final bounded provenance query and one repeat of the frozen full-file audit. The original and repeated manifests are byte-identical with SHA-256 `1c3bd22a3d3dcb9de178d307c9fdf082523bd29c2b7bba2dbd4bdb87d12bff0c`.
+- Linked 354 initially rowless outcome-marked label files to Azure F1 development cells across 35 rows; the remaining 14,110 were not classified. Other-format files include pickles, arrays and archives that could contain outcomes. The earlier conservative 0/200 and optimistic 105/200 are provenance bounds, not evidence that all or none of those rows were consumed.
+- Per the final provenance decision, closed the outcome-supervised placement study under the requested row-disjoint rule without a split, parity run, opportunity replay, training or evaluation. No fifth audit cycle is planned. See [[outcome-supervised-layout-selector]].
+
+## [2026-12-12] preregister | Window-separated outcome-supervised placement
+- Registered a new exploratory study after the user requested window-level separation and outcome-supervised Graph–Set placement. Uses the metadata-only v2 window manifest under the relaxed rule, with an explicit historical-provenance limitation. F7 counts and controller components remain in place; labels are paired full-run P99 outcomes, not imitation.
+- Register 24 training, 8 validation and 8 final-development windows across MapReduce, Video, ML and ExCamera. No opportunity gate blocks model fitting; Graph–Set must beat Ridge by the preregistered margin and recurrence to establish a learned contribution. See [[outcome-supervised-window-study]].
+
+## [2026-12-12] preflight | Outcome-supervised window study
+- Registered the window-separated exploratory outcome-supervised study at [[outcome-supervised-window-study]], preserving the formal held-out seeds and recording that historical source-window disjointness is not fully provable.
+- Native F7 versus forced-native-proposal replay on consumed MapReduce seed 11001 reproduced event hash `bdb850ece1657e543ca14bf9d857c73b`, 14,267 completed requests and P99 1.2099949533373482 s. Four candidate branches in the engineering preflight preserved completed-request identity and applied counts.
+- The first training pilot, ML seed 12100, completed all four registered callback states and reproduced each native F7 control. It contained four candidates at 12 s and only the F7 proposal at 192, 432 and 672 s; all branches retained matching applied counts and completed cohorts.
+- Frozen collection artifacts were recorded in `results/host-network/outcome-window-study/training-freeze.json` (SHA-256 `e9020152985cdf617659336cb54892ca3565ec6cdfafd5c51a73c0de8162d87c`). The training-window collection was then started with six hub workers. Validation, model fitting and final evaluation have not started.
+
+## [2026-12-12] correction | Outcome-window collection split metadata
+- Paused collection after detecting that the reused collector marked the new seeds as `validation` according to an older fixed seed rule. Data were stored in the correct training folder; model fitting had not begun. Corrected only the provenance split tag in 34 completed training-bank files; before/after hashes and the exact change are recorded in `results/host-network/outcome-window-study/split-tag-correction.json`. Outcome values, candidate layouts and request records were not changed.
+- Updated the replay wrapper to take the split from the reserved manifest and refroze collection inputs. The prior freeze is preserved as `training-freeze-before-split-tag-fix.json`. The native parity and full-training controls remain required.
+
+## [2026-12-12] run | Outcome-supervised window study collection
+- Following the split-tag correction, refroze the collection files with `training-freeze.json` SHA-256 `b7b92ef36e1e47168f888b5bf0ce41c62eec62f01a0d8bdf2cc62619b41c2be0` and resumed the 96 training trajectories with six hub workers. The saved first-window pilot matched native F7 for all four callback controls; applied function counts and completed request IDs matched within every saved candidate bank.
+- Added a guarded continuation that checks collection hashes and all bank provenance, counts and cohorts before validation or model fitting; final-development evaluation stays closed until checkpoints and code are frozen and a consumed-trace preflight passes. Outcomes remain pending. See [[outcome-supervised-window-study]].
+
+## [2026-12-12] integrity | Outcome-supervised evaluation stopped
+- Training and validation completed and both scorers were frozen. Diagnosed the missing MapReduce seed 12185 Graph–Set cell: HiGHS 1.13 presolve returned an infeasible vector with an optimal status. Disabled presolve, added independent solution validation, and reran only that cell with the same model. All 96 cells now have matching arrivals and completion cohorts. The Graph–Set met the registered MapReduce gain magnitude versus Ridge but won on only 3/8 traces, so it failed the recurrence gate. The descriptive 2% opportunity counts are MapReduce 13/24, Video 6/24, ExCamera 9/24, ML 4/24. Full table, limitation and bounded search probe registration are in [[outcome-supervised-window-study]].
+
+## [2026-12-12] results | Bounded MapReduce placement search probe
+- On five consumed training states where the frozen bank had only F7, ran the two frozen search arms with 12 full-simulator candidate replays per arm/state (120 total; 1.292 CPU-hours). Both F7-start and diverse-start search found ≥2% lower P99 in the same three states (two medium-demand, one high-demand); neither found a material gain in the two low-demand states.
+- The F7-start search found up to 7.99% lower P99; diverse starts reached 14.28% and 14.59% lower P99 in the medium/high states. The layouts preserved target counts, capacity and coverage, but reassigned 34–59% of replicas from F7 and made 43–81 changes from the current layout. This is bounded evidence that the earlier generator was narrow on these selected states, not a frequency estimate, global-optimum claim, or evidence that a learned scorer can identify the winners.
+- Search manifest and candidate outcomes are in `results/host-network/outcome-window-study/search-probe/`; full table and limitations are recorded in [[outcome-supervised-window-study]]. No model was trained and no held-out evaluation traces were opened.
+
+## [2026-12-12] analysis | Saved-data gates for broader layout search
+- Recorded the complete four-workload comparison prominently: MapReduce Graph–Set P99 (1.2417 s) is below Ridge (1.3178 s; 3.53% paired geometric-mean gain) and F7 (1.2575 s), but wins against Ridge on only 3/8 traces. Its aggregate advantage is not a reliable transformer gain.
+- G1 is mixed: the probe's best candidates make 43–81 replica reassignments versus F7's equal-change allowance of 0 or 1. They were applied at one simulator callback under F7's uncapped re-layout path, so they are not multi-step; they are outside the registered equal-change candidate constraint. Deployment overhead is unmeasured.
+- G2: in training banks, qualifying opportunities occur in 0/8 low, 5/8 medium and 8/8 high-demand windows (0/32, 5/32, 10/32 states). A medium/high gate covers observed opportunities but does not rank. All eight MapReduce evaluation traces are medium; demand-gated Graph–Set therefore remains unchanged at 5/8 wins vs F7 and 3/8 vs Ridge, below the 6/8 recurrence gate.
+- G3: expected host-locality/edge-volume features do not linearly separate the ten selected probe alternatives (six ≥2% wins, four non-wins); state-only inputs are identical between each candidate and its F7 reference, and all sampled queue depths are zero. This is a five-state exploratory check. Under the frozen decision rule no broader collection study is registered or started. Full tables and feature definitions are in [[outcome-supervised-window-study]]. No new simulator outcomes, model fitting, or holdout openings occurred.
+
+## [2026-12-12] correction | Near-boundary MapReduce placement probe
+- Corrected the prior gate interpretation: G1 is mixed (one-callback reachability but unpriced orchestration cost), G2 is unscorable for high-demand recurrence because all eight saved evaluation traces are medium, and G3 is underpowered at five outcome-selected states. The 14.59% best-searched result is not proof of F7 local optimality or a ceiling.
+- Step 1 code audit found that cold-start and request-relocation transfer delays affect P99, but elapsed controller/reconfiguration cost is not modeled. Step 2 was not run: the existing provenance audit has 0 conservatively certifiable rows and 105 optimistic rows, with 14,464 outcomes lacking source-row identity; strict trace disjointness cannot be certified. The proposed six-of-eight gate also cannot be scored on four new traces.
+- All four laptops were reachable in the status check and package sets matched; hub and laptop code revisions differed. No jobs were dispatched, no new traces were reserved, no outcomes were opened, and no training or held-out-seed access occurred. Full details are in [[outcome-supervised-window-study]].
+
+## [2026-12-13] preregister | Consumed-data near-boundary and ceiling study
+- Registered Steps 3–4 using consumed outcome-window training banks only; no new Azure windows or held-out seeds are opened, and model training remains out of scope. Step 2 provenance for new windows remains separately blocked.
+- Froze 25 MapReduce separability states, five bounded-search states, two four-decision sequence traces, three ExCamera replication states, exact source-row/seed/decision selections, 1,268 candidate replays, 30 deduplicated native parity replays, and eight Step 4b prefix captures. Registration SHA-256 `706808ee5ea48f00a3390a60b4c3f3544db4f025b56483e570cb7099565312b8`.
+- Precommitted grouped source-row validation, opportunity and censoring rules, bounded-search interpretation (best-found lower bound, not a global ceiling), and the limited interpretation of the three-state ExCamera replication. Historical candidate/parity estimate is 13.22 CPU-hours before prefix-capture work; actual CPU and wall time will be reported. No outcomes have run yet. See [[outcome-supervised-window-study]].
+
+
+## [2026-12-13] correction | Consumed-data Step 4b callback
+- Step 4b initially halted before saving any candidate or sequence outcome because its callback used the legacy two-argument O3S path while requiring the rate arguments. Set the callback's `takes_rates` marker to select the API's existing four-argument path; state selection, policies, budget, random seeds and outcomes are unchanged.
+- Added a pre-outcome implementation amendment and updated only the runner hash in the frozen manifest. Prior Step 3/4a/4c artifacts remain attributable to registration `706808ee5ea48f00a3390a60b4c3f3544db4f025b56483e570cb7099565312b8`; amended Step 4b runs use `34b754e3cad8017f96ef6f467751c6917d16c41d1900cad1a78183f62d0e597e`.
+- Step 4b has not been rerun yet. Fresh trace provenance remains blocked; no new windows, training or held-out seeds were accessed. See [[outcome-supervised-window-study]].
+
+
+## [2026-12-13] correction | Step 4b callback indices
+- A native keep replay completed but the harness rejected it because it counted every F7 callback as a sampled state; the registered decision IDs are 1, 4, 8, and 12. No candidate or sequence outcome file was accepted and no conversion alternative ran.
+- Corrected Step 4b to capture and key only those four decision IDs, while preserving intermediate F7 callbacks and the registered random-seed formula. Added the second pre-outcome amendment; updated registration digest `c79e42910df23e3aefcc9f78d39951fc85ca20aa1b5863fb08d31a6bc33eb80b`. See [[outcome-supervised-window-study]].
+
+
+## [2026-12-13] correction | Step 4b prefix capture
+- Later-state capture failed because its replay policy lacked the rate-aware callback marker. This happened before any decision-4 candidate outcome. The two completed decision-1 searches were verified (12 branches each; matching state, arrival, cohort and service-draw hashes) and preserved unchanged. Re-keyed only the resumable wrapper checkpoints to registration `6e7a0eab99fb0da5941e5cfcaf7a15ccd5d0f3e968d86e686ff18899218e04f7`, retaining their prior job hashes.
+- Marked the capture callback rate-aware; states, candidate choices, random seeds and metrics remain frozen. See [[outcome-supervised-window-study]].
+
+## [2026-12-13] correction | Step 4b continuation layout type
+- Resuming Step 4b stopped while reconstructing the later sampled state: a saved layout was read from JSON as a list, but O3S applies NumPy array operations to layouts. No decision-4 candidate outcome was produced. Convert the unchanged saved layout to an integer array at the callback boundary; preserve both completed decision-1 branches and all registered choices.
+- Registered amendment before retrying: registration SHA-256 `31892c4b5e0c783315eeeccf9c10f964f99c0760359054b778f6402fab62fdf6`; runner SHA-256 `6b11d79eef5e134d70e66eb959c5b179291da1c13a1a531a6a779c341e488d79`. Both saved d1 branches were reverified (12 outcomes each, matching d1 state and arrival/cohort/service-draw hashes) and remain untouched. See [[outcome-supervised-window-study]].
+
+## [2026-12-13] integrity correction | Registration digest canonicalization
+- Registration verification detected that the continuation-layout amendment digest had been calculated with the previous digest field included. No simulator outcome ran under that invalid digest. Recomputed with the verifier's canonical rule (exclude `registration_sha256` while hashing), producing registration SHA-256 `3579d68aab5d9d5f72f465c8d35eeca6ef38e30da9eb34693184691032083d05`; re-keyed only the resumable wrapper checkpoints and preserved their prior hashes. The 24 decision-1 candidate files remain unchanged. See [[outcome-supervised-window-study]].
+
+## [2026-12-13] correction | Step 4b expected-state callback ID
+- The rerun completed all 12 branches at sampled callback IDs 1, 4, and 8 for both traces (72 outcomes). Decision-12 reconstruction then failed before saving any decision-12 result because the keep-branch parity assertion received the stage ordinal 4 instead of callback ID 12 and compared against the wrong state.
+- Pass the actual callback ID to the assertion while retaining the ordinal seed formula. Verified and preserved the 72 completed outcomes (36 per trace); no decision-12 outcomes existed. Registered before retry: registration SHA-256 `f477cfb9cce04e4a522ae2c04630ea3bbc0447ea7c772e0550b4746d08448ee6`; runner SHA-256 `fb3b32263b918323e023051af377e40d58ba9ede87ed379ac54af8eea01683de`. See [[outcome-supervised-window-study]].
+
+## [2026-12-13] analysis correction | Step 3 feature helper name
+- The first `--analyze` attempt stopped before writing results because the critical-path feature extractor called `_critical_same_mb` instead of the existing `_critical_same_host_mb` helper. Corrected the symbol reference; no simulator outcome was run or changed. Record the analysis-only amendment before rerunning the frozen analysis. See [[outcome-supervised-window-study]].
+- Registered analysis-only correction before rerun: registration SHA-256 `e93cde6d171d968fd3b1d5c35c59978fc58a30426ad60823798d56c2a9ec0313`; runner SHA-256 `512a78b076966859ef61877306c4c425d6b1902299752be332680f4f7735df0a`. Both complete Step 4b sequences were verified under prior registration `f477cfb9cce04e4a522ae2c04630ea3bbc0447ea7c772e0550b4746d08448ee6`; their four stage records and outcome hashes remain unchanged.
+
+## [2026-12-13] analysis correction | Step 3 grouped-AUC label key
+- Review of the first analysis output found that all 25 rows were marked censored because the scorer searched for `label`, whereas the frozen rows store `label_ge2pct`. Correct the lookup and rerun analysis; the first AUC output is invalid and will be replaced. No outcomes or registered target definitions change.
+- Registered the analysis-only correction before rerun: registration SHA-256 `c71389d392b994e1a1378545e4a45422efb4573999954b6523b0625c50bac409`; runner SHA-256 `1fff25d1765a56c3c1ab2e8bbbed39813176c45c98d2a9c4cea6e955a3ab87af`. The frozen labels are 23 positives and 2 negatives among 25 states; grouping, folds and thresholds are unchanged.
+
+## [2026-12-13] results | Consumed-data near-boundary and ceiling Steps 3–4
+- Completed 600 Step 3, 500 Step 4a, 96 Step 4b, 72 Step 4c candidate replays and 30 native parity controls on consumed training data only. No new windows, evaluation traces, held-out seeds or model training were used.
+- Step 3 found ≥2% candidates in 23/25 states. Grouped AUCs: structural 0.043, state-only 0.739, combined 0.543 (23 positives, 2 negatives; near-boundary, no transformer threshold met). Step 4a best-found changes were −0.95% to −11.70%; none reached 20%. Step 4b full-run sequence changes were −13.05% and −3.61% on two traces; Step 4c qualifying candidates appeared in two selected high-demand ExCamera states, not the one medium state.
+- Recorded accepted-artifact CPU sum: 27.54 CPU-hours versus 13.22 estimated; retries and failed harness attempts were not fully recorded. Step 2 provenance remains blocked (0 conservative, 105 optimistic rows, 14,464 unresolved outcome files); no laptop sync, fresh evaluation, model training or direction closure. Full tables and caveats are in [[outcome-supervised-window-study]].
+
+## [2026-12-13] results | Retrospective within-state ranking
+- Used saved Step 3 candidate lists only: 23 eligible states (≥2 unique alternatives and ≥2% best-found P99 improvement), spanning 16 source rows; 25 candidate layouts per state including F7. Matched arrival, cohort and service-draw hashes were checked. No simulator or new replay ran.
+- Leave-one-source-row-out structural Ridge (3 structural features) scored nDCG@3 0.079, mean Spearman −0.072, top-1 0/23. Full-feature Ridge scored 0.324, −0.007, 1/23; the frozen full Ridge reference scored 0.321, 0.021, 2/23 (descriptive only). Structural ranking was lower than cross-fitted Ridge in 14 states, tied in 4, and higher in 5.
+- Decision: close the structural Graph–Set ranking direction for this saved candidate family; it adds no demonstrated ranking benefit. The full Ridge also rarely selected the best layout, so this does not establish that the available headroom is reliably captured. Step 2 provenance remains blocked; no new windows opened, no model training, no commits or pushes. Analysis artifact and caveats are in [[outcome-supervised-window-study]].
+
+## [2026-12-13] analysis | Saved placement wins and harms
+- Matched seven material Ridge wins and eight harms to their saved F7 controls across 13 source rows. Inspected decision-time queues, busy counts, stage coverage and replica movement. All eight harms were at the first re-layout. Seven began with empty queues, and move counts overlapped.
+- Largest shuffle host share increased more in wins (median +75 vs. +50 percentage points). Win AUC was 0.893 pooled and 0.900 at the first re-layout. All wins concentrated shuffle on one host, as did two harms, including a +88.95% P99 regression. This is a hypothesis about shuffle placement, with no reliable guard shown. Recorded the cases and reproducible analysis in [[outcome-supervised-window-study]]. No new replay or guard fitting.
+
+## [2026-12-13] registration | Saved-data shuffle-concentration guard
+- Registered a binary one-host shuffle rule with a cluster-wide BUSY threshold of 29, derived as the rounded-up midpoint of the motivating pair's 51/6 busy counts. The candidate action is selected without outcomes by minimum replica relocations from F7's target, then candidate ID.
+- Frozen source-row groups before outcome access: exclude all 13 rows that generated the 15 cases; evaluate the remaining 19 rows, all four decision points, and all four workload banks. This yields 76 held-out states per workload; the rule itself is scoped to MapReduce.
+- Bank-only manifest recorded seven MapReduce input states that trigger the rule. No held-out outcome metrics were opened, no additional simulations or training were run. Registration, freeze manifest, and runner are under `results/host-network/outcome-window-study/near-boundary/` and `output/data-analysis/`.
+
+## [2026-12-13] correction | Shuffle-guard analysis aggregation
+- The first evaluation pass loaded saved outcomes and formed per-state comparisons, then stopped because the aggregate helper expected `selected_category` while rows used `selected_outcome`. The second stopped at bootstrap initialization because NumPy was unavailable. Neither wrote a result table or summary or launched a replay.
+- Corrected the field-name mismatch and replaced the bootstrap dependency with deterministic standard-library sampling. Registration, candidate choice, threshold, source-row split, saved outcomes, and metrics are unchanged. The amendment records the code-hash chain and frozen-manifest hash.
+
+## [2026-12-14] registration | Bounded mover-disabled placement continuation
+- Corrected the prior evidence scope: 1.09% is the average best-candidate improvement across 32 MapReduce validation banks, not a global placement bound; the 121/271 redirects are from four different traces than the eight P99 evaluation outcomes; correlations 0.619 (p=0.102) and 0.723 unadjusted (p=0.043), n=8, are directionally supportive but unresolved.
+- Froze 5 MapReduce and 5 ExCamera states from saved validation banks using a centered systematic sample of eligible states, sorted by source row, trace offset, seed and decision number; chose each bank's lowest-P99 non-F7 candidate, ties by candidate ID. The exact state IDs, bank checksums and candidate IDs are in `output/data-analysis/mover-disabled-diagnostic-freeze.json` (SHA-256 `8440524d23e5efb0bcd158b3bb4e9ed6d36eea9ade5e7900ffa1e493ad33a431`).
+- To reproduce the saved decision states, the mover remains active through each matched prefix and is disabled in both branches from the selected callback onward. F7 re-layout, late binding, lifecycle and layout-induced forced requeues remain active. Advantage is `P99(F7) - P99(alternative)`; mover interaction is the change in this advantage relative to the saved mover-enabled outcomes. Support requires growth on at least 3/5 states in each workload; no-growth requires growth on at most 2/5 in each; all else is mixed. No outcomes were opened and no replay was launched before this registration. The four-workload readiness forecast remains primary and unaffected.
+- Initial launch stopped before the first simulation because the standalone runner did not add the repository root to the import path. Fixed the launcher, regenerated the implementation checksum in the freeze manifest, and revalidated all frozen source and code hashes. No branch outcome or simulator replay was produced by the failed launch.
+- The first mover-disabled branch completed but was not saved because the harness mistook scheduled no-op mover callbacks for active mover execution. Corrected the assertion to distinguish suppressed callbacks from calls to the mover implementation; one replay attempt was discarded and must be repeated. The selected states and interpretation remain unchanged; the updated freeze includes the corrected code checksum. No result from the discarded attempt enters the analysis.
+
+## [2026-12-13] results | Saved-data shuffle-concentration guard
+- Evaluated all 76 MapReduce states from 19 non-generating source rows; the 15 hypothesis-generating cases and all states from their 13 rows were excluded. The frozen rule applied in 7 states, selecting 2 wins, 1 neutral, and 4 harms.
+- Win-opportunity recall was 40% (2/5); harm exposure was 57.1% (4/7); applied precision was 28.6% (2/7), with a 57.1% harm rate among applications. The 95% row-bootstrap interval for recall minus harm exposure was −45.0 to +13.6 percentage points. The registered gate failed; no model training, new trace, or simulator replay followed.
+- Complete per-state table, grouped folds, registration, freeze manifest, and analysis amendment are linked from [[outcome-supervised-window-study]].
+
+## [2026-12-13] results | MapReduce Graph–Set variance characterization
+- Recorded the shuffle-concentration + busy-count guard as failed and closed for this candidate family: 7/76 triggers yielded 2 wins, 1 neutral and 4 harms; busy counts overlapped and did not distinguish wins from harms. The motivating 12119/12133 contrast is confounded, not causal. No set-transformer guard comparison was run because the 15 labeled cases and seven triggers were insufficient.
+- Analyzed only the eight saved MapReduce final-development comparisons (eight distinct source rows; all medium demand). Graph–Set was lower than F7 on 5/8 by strict sign, with arithmetic mean P99 1.2417 s vs 1.2575 s; it won against Ridge on 3/8 and failed the registered recurrence gate despite a 3.53% paired geometric-mean advantage.
+- First-decision Graph–Set score spread perfectly separated the same-sample 5 wins from 3 losses at a post-hoc midpoint of 2.1493×10⁻⁵. This is exploratory and unvalidated; F7 full-run P99 is an outcome, exact replica relocation churn was not saved, and the evaluation did not use a demand gate. Analysis artifacts are `output/data-analysis/graph_set_eval_variance.py` and the adjacent result JSON/CSV. No fresh trace, simulator run, model training, commit or push.
+
+## [2026-12-13] results | Cross-workload score-spread check
+- Applied MapReduce's saved midpoint spread cutoff unchanged to the paired Video, ExCamera and ML evaluation records. Arrival and completion-cohort hashes matched for all 24 records; each workload reused the same eight source rows. Using a descriptive ±1% near-tie band, Video was 2/4/2 wins/ties/losses, ExCamera 3/4/1, and ML 0/8/0.
+- Source-row bootstrap Spearman intervals for spread versus Graph–Set ΔP99 all included zero on the three other workloads. Video and ExCamera point in the opposite direction from MapReduce; ML points the same way but all outcomes are near-ties. The cutoff pattern does not replicate on at least two other workloads, so close the gating hypothesis as MapReduce-specific and post-hoc.
+- Corrected the evaluation framing: final Graph–Set comparison used F7 count targets and up to three MILP-generated alternatives at each scheduled re-layout, without a demand gate. The final-development result remains a variance-limited aggregate advantage; no new traces, runs, training, architecture variants, commits or pushes. Script and per-trace outputs are in `output/data-analysis/graph_set_score_spread_crossworkload.py` and `results/host-network/outcome-window-study/near-boundary/`.
+
+## [2026-12-13] results | Saved MapReduce input-gap comparison
+- Froze the saved-bank split before fitting: 24 MapReduce training source rows / 96 banks and eight validation rows / 32 banks. The eight final controller-only traces remain descriptive because their candidate banks are not archived. The freeze records the split, HOST-1 profile, every bank checksum and metrics at `results/host-network/outcome-window-study/near-boundary/input-gap-comparison-freeze.json` (SHA-256 `bb67e4d912f952cf11f5b1381c5fde8c5a5b485813d0798688599b72a6a02119`).
+- Compared old-input Graph–Set, revised Graph–Set with per-function queues/counts/HOST-1 transfer seconds, and revised Ridge with the same added signals. The primary metric was saved-bank selected P99 versus F7 with ±1% near-ties; regret, top-1 and nDCG@3 were secondary. No new simulations, traces or service draws were opened.
+- On 32 validation banks: old Graph–Set mean selected P99 1.2894 s (0.9914 geometric ratio to F7; 5/26/1 wins/ties/losses; regret 0.00337 s); revised Graph–Set 1.2980 s (0.9979; 5/25/2; regret 0.01198 s); revised Ridge 1.3096 s (1.0043; 0/31/1; regret 0.02356 s). Revised Graph–Set beat revised Ridge in aggregate (geometric ratio 0.9936; 8 banks lower versus 4 higher), with slightly higher nDCG@3 (0.954 vs 0.941) but lower top-1 rate (62.5% vs 68.8%); it did not improve selected P99 over the old adapter.
+- Decision: the revised inputs did not explain or improve the strongest old-input Graph–Set result. The result is a bank-selection diagnosis, not a closed-loop controller result. Script SHA-256 `9279e7a7582dd833d34255feed3e412b0511a051533955612402dd174965a8ee`; outputs are under `results/host-network/outcome-window-study/near-boundary/`.
+
+## [2026-12-14] preregister | Four-workflow forecast placement headroom
+- Registered matched F7, simple route-aware and hindsight forecast placement on MapReduce, ML, Video and ExCamera, with per-workload P99, feasibility, matching checks and an explicit development gate. See [[f7-four-workflow-forecast-headroom]].
+- The saved input-gap comparison has a checkpoint-copy defect; its published conclusions need correction. This protocol opens no traces, runs no simulations and holds transformer training.
+
+## [2026-12-14] preregister | Multi-workflow forecast extension
+- Added a conditional mixed-workflow extension to [[f7-four-workflow-forecast-headroom]], with both workflows visible to the simple comparator, matched arrivals and service draws, and a +5% per-workflow F7 P99 guard. Recorded the verified saved-data inventory, HOST-1 scope and unresolved trace provenance.
+- Held for review. Trace count, scenario schedule, recurrence and implementation details require a pre-outcome amendment; no extension traces reserved or runs started.
+
+## [2026-12-14] implementation | Forecast headroom instrumentation
+- Added an opt-in F7 observer for current workflow progress and separately recorded readiness/first-queue-destination events. Paired 40-second consumed-trace engineering runs passed event-hash, completion, P99 and move parity across all four workloads. See [[f7-four-workflow-forecast-headroom]].
+- Full matching, keyed-draw parity, trace reservation, the forecast algorithms and the allocator remain open. No registered comparison or model training started.
+
+## [2026-12-14] analysis | Saved downstream-activity check
+- Inspected eight saved MapReduce evaluation traces. Full-run Graph–Set move count versus absolute Graph–Set/F7 P99 change had Spearman 0.619 (n=8, p=0.102); individual move times and interval queue/P99 records are unavailable. The 121/271 late-binding redirects were observed in a different four-trace audit and cannot be paired with these eight traces. See [[f7-four-workflow-forecast-headroom]].
+- The association is descriptive and does not establish causality. At the requested 101 s planning rate, two mover-disabled replays cost 202 s per state per workload before overhead. The readiness forecast registration remains active. No replay or training was launched.
+
+## [2026-12-14] results | Bounded mover-disabled placement comparison
+- Completed the 20 frozen branches on five saved MapReduce states and five saved ExCamera states. All branch pairs matched their saved pre-decision state, arrival stream, initial layout, complete request cohort and keyed service-draw map. The mover was disabled after the matched callback in both branches; later re-layouts and late binding remained active.
+- The registered interpretation is mixed across workloads: placement advantage grew on 2/5 MapReduce states and 4/5 ExCamera states. Thus the mover interaction is supported in selected ExCamera cases, but the shared ≥3/5-per-workload gate did not pass. This does not isolate late binding or subsequent re-layout effects.
+- Kept the pre-committed mixed gate distinct from post-hoc hypotheses: after excluding two MapReduce null states, growth occurred on 2/3 non-null MapReduce states; both shrinking cases began with negative ΔP99 and became more negative; absolute differences grew in 8/8 non-null states (10 total states). The high-demand ExCamera P99 was about 101× the matched MapReduce P99. These patterns are descriptive and do not override the gate or establish a duration-scaling law.
+- Scoped the mechanism finding to evidence that the periodic request mover can alter placement effects in selected ExCamera-like long-running cases; the test does not resolve late binding or later re-layouts. This is not a claim that the mover itself performs re-layouts.
+- Actual cost was 399.73 CPU-seconds and 398.79 wall-seconds versus the 430.5-second planning estimate. The readiness forecast remains the primary track; its implementation and full parity gate are pending. No new traces or training were used.
+- Full per-state P99 comparisons and the frozen state list are recorded in [[f7-four-workflow-forecast-headroom]].
+
+## [2026-12-14] implementation | Readiness forecast capture
+- Narrowed the initial readiness study to MapReduce and ExCamera as requested; Video and ML remain out of scope for this stage, and the multi-workflow extension stays conditional.
+- Added six 10-second readiness bins over a 60-second horizon, F7-continuation labels by function/bin, first-route physical-host diagnostics, a past-only route-aware predictor, and a rate-only forecast-error comparator. The runner requires four metadata-reserved windows per workload and records parity over arrivals, starting layout, keyed service draws, event history, metrics and request cohorts. It also reports source-row-grouped forecast errors and can resume only records tied to the same frozen manifest.
+- The 1.09% result is recorded as the mean best-candidate improvement across 32 MapReduce banks, not a global bound. No windows were reserved, no new outcome runs or training were opened, and the full P99 hindsight comparison remains blocked because the placement allocator still has a provisional objective that must be frozen and hand-checked.
+
+## [2026-12-14] implementation | Readiness allocator and matched P99 runner
+- Froze the initial stage to MapReduce and ExCamera, with a 60-second horizon and six 10-second readiness bins. The readiness capture runner now checks native-F7 instrumentation parity and compares the route-aware predictor with a rate-only error reference; forecast errors are also grouped by source row.
+- Specified the shared F7/simple/hindsight allocator as a first-order queue-work proxy in seconds plus nominal cold-start cost, with F7's counts, capacities and addition/removal budget enforced by the MILP. Added an import-safe matched outcome runner that requires the frozen native reference, exact keyed draws and complete request-cohort parity before a P99 record is eligible.
+- This specification supersedes the earlier log note that the allocator formula remained provisional. The implementation and outcome runner have not been hand-checked or parity-run; no development windows have been reserved, and no new simulator outcomes or model training were opened. The P99 gate remains pending those checks.
+
+## [2026-12-14] implementation | Readiness study freeze safeguards
+- Aligned the allocator implementation with the dated preregistered formula: queue-work linearization plus nominal startup cost for added replicas; HOST-1 rates remain in the route-aware forecast and reported diagnostics, not as a second allocator weight. Clarified that the MapReduce/ExCamera amendment supersedes the earlier four-workload plan for this live stage.
+- Added frozen hashes for simulator/controller source, scenario profiles, workflow definitions, the Azure development-count cache, and Python/NumPy/SciPy versions. The runner rejects stale references, repeated source rows/seeds within a workload, and incomplete whole-run readiness labels before hindsight placement.
+- No windows were reserved and no simulator outcome or training run was launched. The allocator still needs its hand-checkable review and parity checks; fresh-window provenance remains unresolved and must be addressed before reservation.
+
+## [2026-12-14] verification | Readiness allocator hand-check
+- A synthetic 2-node/2-function check selected the known opposite-node demand layout (`[[0,2],[2,0]]`) over F7's target (`[[2,0],[0,2]]`), and a zero-demand tie retained F7's target. The HiGHS solve was optimal in both cases. This verifies only the small objective/fallback examples; it is not simulator parity.
+- No fresh trace manifest, forecast capture, P99 comparison or model training was run. The readiness study remains blocked on metadata-only trace reservation under the unresolved provenance record, followed by full native-reference and matched-branch parity.
+
+## [2026-12-14] verification | Readiness development reservation and observer parity
+- Reserved eight development windows, four each for MapReduce and ExCamera, with manifest SHA-256 `abde4381d0fad3476233224c6d1d189e96f9d313c8c321d61dc96c1bc6cc72d6`. Known metadata exclusions were applied, but historical rowless outcomes and unscanned files prevent certification of global independence; all results carry a limited-provenance development label.
+- All eight plain-versus-observer F7 pairs passed arrival, initial layout, keyed draws, event history, metrics, request cohort, readiness-event coverage and full-horizon checks. There were 15 eligible decisions per trace. This is native-observer parity, not forecast accuracy or counterfactual parity. No P99 placement comparison or model training was run. See [[f7-four-workflow-forecast-headroom]].
+
+## [2026-12-14] results | Readiness forecast accuracy and comparator defect
+- Captured all eight reserved development windows with native F7 parity and full readiness-event coverage. Pooled function/bin WAPE: MapReduce simple 90.75%, rate-only 16.78%; ExCamera simple 59.41%, rate-only 35.16%. Simple host/bin diagnostic WAPE: 91.28% and 68.02%. These are development results with limited provenance, not independent formal evaluation.
+- The simple predictor projects future arrivals' roots but omits their downstream tasks. Its high error is therefore confounded by an incomplete comparator; a transformer advantage is not established. Correct and verify that omission before any further comparison, and treat these windows as consumed. No placement-policy comparison or training was run. Details: [[f7-four-workflow-forecast-headroom]].
+
+## [2026-12-14] results | Timing-aware readiness correction on consumed traces
+- Before rerunning, froze a past-only per-task empirical readiness-delay correction and its code hashes, and recorded a two-gate forecast-then-placement rule. All eight reruns matched saved arrivals, event hashes, keyed draws and completion cohorts and passed observer and label-coverage parity. No new windows, training or placement-policy comparison were run.
+- Pooled WAPE on consumed traces was 16.68% corrected versus 16.78% rate-only for MapReduce, and 32.68% versus 35.16% for ExCamera. Late-bin residuals include both bias and larger centered variation; this is descriptive, not proof of an irreducible noise floor. Detailed function/bin errors and peak ties are in `output/data-analysis/readiness-forecast/consumed-error-breakdown.json`. Results and limitations: [[f7-four-workflow-forecast-headroom]].
+
+## [2026-12-14] analysis | Readiness residual and conditional ExCamera registration
+- Verified the corrected predictor uses function/node queues and nominal service times, plus observed past arrival-to-readiness delays and fixed HOST-1 rates. The saved captures do not supply decision-time occupancy, actual service residuals or cross-function completion lags; HOST-1 has no modeled host latency variance.
+- The exploratory correlation of historical rate acceleration with normalized signed readiness residual met the requested 3/4 sign-and-magnitude rule in both workloads, but exact operationalization was selected during analysis and the four traces are few. It is not grouped cross-validation or proof of learnability; see `output/data-analysis/readiness-forecast/residual-rate-acceleration.json`.
+- Registered a conditional ExCamera-only forecast-accuracy follow-up for review, with a pre-training 10% relative WAPE margin for both encode and reencode against the better simple baseline. This revises the earlier provisional 3-point margin before training; peak-bin accuracy is dropped. No windows reserved, model trained, or placement comparison run. See [[f7-four-workflow-forecast-headroom]].
+
+## [2026-12-14] analysis | Readiness rate-acceleration follow-up
+- Corrected the significance claim: only two of four original ExCamera per-trace p-values are below .05; p≈.0005 is unsupported because the decisions are serial and the signal/residual were selected post hoc. The exact 3/4 sign-count probability is 5/16 for a specified direction and 10/16 for either direction.
+- Reconstructed arrivals from the frozen inputs and verified all eight archived arrival hashes. ExCamera median arrival-to-readiness delays were 54.955 s for rebase and 27.749 s for reencode, versus 0.007 s for encode; these delays partly fit but do not fully explain the residual sign pattern. The negative aggregate correlation recurred in 3/4 ExCamera traces under signed-count, log-stabilized and normalized residuals. Per-function results show signal in encode, rebase and reencode; the registered encode+reencode target remains unchanged.
+- Added a source-row leave-one-out linear rate+acceleration comparator and an acceleration correction to the existing five-class simple predictor. On the 13 acceleration-available decisions, the latter WAPE was 46.42% encode and 28.07% reencode, versus 47.58% and 28.23% for the existing corrected predictor; the rate+acceleration OLS was 45.63% encode and 30.97% reencode. These consumed-data fits are descriptive and not independent evaluation. Details and complete per-trace tables: [[f7-four-workflow-forecast-headroom]] and `output/data-analysis/readiness-forecast/rate-acceleration-followup.json`.
+- The 10% relative WAPE gate remains for both encode and reencode; fresh-data coefficients must be fit on training rows only, the baseline frozen before test, and Graph–Set given the same signals. The ExCamera-only study is conditionally eligible but remains unreserved: no new windows, simulator outcomes, transformer training or P99 policy comparisons were run.
+
+## [2026-12-14] correction | Readiness baseline fairness and target table
+- Clarified that the original corrected simple predictor was frozen, while both acceleration-augmented variants were fit leave-one-source-row-out. The two-feature OLS beating the frozen predictor on encode therefore does not isolate feature richness; the future baseline must compare all four candidates under a training-only fit/selection procedure, per function, with the selected baseline frozen before test.
+- Recorded the all-four-candidate consumed-data references: encode 45.63% (OLS; illustrative 10% target 41.07%), reencode 28.07% (corrected simple+acceleration; target 25.26%), and rebase 18.97% (corrected simple+acceleration; target 17.07%). Rebase remains outside the encode+reencode primary target because it was identified after that target was set; it may be added only through an explicit revised registration before fresh outcomes.
+- Corrected the pipeline interpretation: the delay data do not explain the sign flip; encode's 0.007 s median delay and negative association on 3/4 traces show pipeline delay is not a sufficient explanation. The residual mechanism remains unknown. Reservation remains on hold pending explicit target/baseline choice; no new windows, training, or outcome runs were opened.
+
+## [2026-12-14] registration | ExCamera readiness baseline protocol and training reservation
+- Froze the four baseline candidates, their fixed/fitted status, source-row leave-one-out WAPE selection, training-only refit, tie rule, and the 10% relative WAPE target before trace selection. Corrected simple and rate-only remain fixed algorithms; their distinctions and past-only online history are explicit in [[f7-four-workflow-forecast-headroom]].
+- Preserved Option A: encode and reencode remain the primary targets; rebase's 4/4 residual sign pattern is recorded as a post-hoc follow-up only if the primary endpoint fails. Four ExCamera training windows were reserved from metadata only: seeds 160199, 160367, 160390, and 160489 on distinct source rows 104, 45, 87, and 137. Reservation script SHA-256 `7bc713e90480344ba85119f892d2c259d69f1be6dcb0e88a52ba510bb1b3291e`; whole-file manifest SHA-256 `780d67cca0601d355c59f8f5809d7030714e9c1261da70eb341f874a5b46dcb6`. The JSON's embedded hash `fc70186db611777ff1f2ced5532b01dbbaacd134cf5b2c916eba50aceb4d149b` hashes the payload before its self-checksum field was inserted.
+- The metadata scan read 20,895 metadata files and 73 reservation/manifest files; it opened no simulator outcomes or readiness labels. Historical rowless outcome files leave the previously documented provenance limitation. Four separate test rows remain unreserved until the training-derived baselines and targets are frozen. No training outcomes, fitted coefficients, parity runs, test outcomes, or P99 placement comparisons have been opened or run.
+
+## [2026-12-14] design | MODRL paper adaptation for an online learned router
+- Read the supplied complete Wang et al. 2025 paper and compared its GAT/LSTM, Set Transformer, Dueling Double DQN and prioritized replay design with the repository's Graph–Set router and nine-rollout PPO study. Recorded the existing near-F7 MapReduce result and concrete input/training restrictions without attributing causality from code inspection alone.
+- Created [[modrl-paper-adaptation-plan]] with a practical routing adaptation, dynamic request/cluster inputs, a separately identified runtime-history ablation, masked event-driven D3QN transitions, an auditable tail-latency reward surrogate, all-four-workload training and evaluation, compute-budget review, and comparisons against both simpler learned routing and end-to-end baselines.
+- The plan treats competitive learned performance as a legitimate study aim and preserves attribution to the paper and F7. It is a design for review, with proposed budgets and gates requiring a separate registration before execution. No new reservation, simulator run, baseline fit, or model training was launched.
+
+## [2026-12-14] review | MODRL router implementation plan
+- Independently reviewed [[modrl-paper-adaptation-plan]] against the supplied full paper, study records and router code. Recorded the verified completion-time zero-head parity reference, Azure provenance limitation, historical results and pending decisions in [[modrl-paper-adaptation-review]].
+- Clarified that the router split is unreserved pending the source/provenance decision and that availability of live graph and incoming-work features remains to be checked. Historical results, prior gates, and the separate readiness reservation were preserved. No simulator runs, training, or outcome collection were performed.
+
+## [2026-12-14] implementation | MODRL-inspired Graph–Set D3QN router
+- Implemented the online Graph–Set and information-matched padded-MLP dueling Q models, masked Double-DQN update, prioritized replay, elapsed-time discount, event-integrated tail-excess reward, and atomic checkpoint hash verification. Connected the scorer to F7's existing root and single-parent late-bind callbacks without an F7 routing fallback; simulator task-state tracking is opt-in for this scorer.
+- Added candidate-specific workflow locality features, per-function/node active queue and lifecycle state, and small unit tests for zero-head completion-time ranking, node permutation, reward integration and live observation construction. Completion-time routing is the zero-head parity reference; native F7 remains a performance reference.
+- Python syntax compilation passed. The active system Python lacks NumPy, PyTorch and pytest, so unit tests and full-run parity remain unverified. The Azure provenance result remains 0/200 globally clean under the conservative audit; no split was reserved, and no training or new simulator outcome was run. See [[modrl-paper-adaptation-plan]] and [[modrl-paper-adaptation-review]].
+
+## [2026-12-14] review | MODRL router implementation hardening
+- An independent code review confirmed the zero-head reference is completion-time routing and identified scorer reuse across runs plus uncommitted multi-root choices as transition-integrity risks. Training now requires resettable per-run reward state and an explicit episode transition cap; incomplete root plans discard that episode, and completed reward payloads are released.
+- Local review also fixed root provisional-storage double-credit and pre-first-decision tail accounting. Added request-age inputs, training-only observation normalization, and a true prioritized-sampling probability floor, with focused unit checks. Syntax and wiki checks remain the only available verification because NumPy, PyTorch, and pytest are absent; no full simulator parity, training, reservation, or new outcome run occurred.
+
+## [2026-12-14] decision | MODRL router study scope
+- The researcher selected Graph--Set versus an information-matched MLP as the primary claim, a small MapReduce-first pilot, expansion only after a pass, documented limited-provenance development evidence, the current D3QN and reward unchanged, and overhead reporting without a hard cutoff.
+- The exact numeric Graph--Set/MLP margin, recurrence rule, training budget, and source-row manifest remain to be frozen in the preregistration. No split was reserved and no training began.
+
+## [2026-12-14] implementation | MODRL zero-head parity harness
+- Added `testbed/diag/modrl_router_parity.py` for full-run parity of zero-head Graph--Set D3QN against deterministic completion-time routing across MapReduce, ML, Video, and ExCamera. The script records matched arrivals/layouts, decision-stream hashes, metrics/event hashes, and code/input hashes; syntax compilation and `git diff --check` passed.
+- Parity did not run: this workspace lacks NumPy, PyTorch, and pytest, and SSH to both supplied hub addresses was refused on port 22. No files were transferred, no simulator runs or outcomes were collected, and no training started.
+
+## [2026-12-14] result | MODRL zero-head parity gate
+- Corrected the initial environment limitation by running in isolated `/tmp` workspaces on the researcher-provided edge-2, edge-3 and edge-4 machines; existing project checkouts were untouched. Focused zero-head checks passed (2 passed). The exact zero-head shortcut matched deterministic completion-time routing on all four workloads at seed 1307, including every route choice, arrivals, initial layout, keyed task draws, metrics and event hashes (608,115 routing decisions total).
+- The unshortened neural path independently passed ExCamera parity for 6,480 decisions; its run was 42.77 s versus 6.62 s for the reference, with mean scorer time 6.20 ms and P95 8.48 ms. Unshortened MapReduce and ML attempts were stopped before paired results at simulated times 683.26/1,560 s and 663.68/1,560 s because observation construction became too slow as active work grew; these are incomplete diagnostics, not parity outcomes. Partial files and all completed records are preserved under `output/data-analysis/modrl-router-parity-v1/`.
+- Updated [[modrl-paper-adaptation-plan]], [[modrl-paper-adaptation-review]] and [[modrl-zero-head-parity-results]]. No model was trained, no formal evaluation trace was opened, and no training/test split was reserved. The numeric Graph–Set/MLP margin, recurrence rule, training budget and row manifest still require a preregistration.
+
+## [2026-12-14] result | Full-neural MapReduce parity and same-state audit
+- Completed the unshortened Graph–Set zero-head path on MapReduce seed 1307. It matched deterministic completion-time routing at all 313,857 root/late-bind decisions, completed all 34,409 workflows, and matched arrival, initial-layout, keyed-duration, metric and event hashes. The 100-state live-feature audit had no mismatches; the 50-state direct full-forward audit had no action mismatch (maximum within-state score spread 2.98e-8).
+- The full scorer required 2,511.59 s versus 130.95 s for completion-time routing; mean decision-scoring time was 7.51 ms and P95 18.50 ms. This is measured controller overhead, not a simulator-time penalty. The completed run and source snapshots are in `output/data-analysis/modrl-router-parity-v1/full-forward-mapreduce-v7/`.
+
+## [2026-12-14] registration | Bounded MapReduce Graph–Set versus MLP D3QN pilot
+- Reserved three training rows (seeds 20031, 20087, 20136; rows 79, 112, 178) and three development rows (20246, 20325, 20355; rows 184, 43, 141) using metadata only. The six rows are distinct and excluded from identifiable historical rows, but global provenance remains limited because rowless outcome files could not be resolved.
+- Froze the Graph–Set versus information-matched MLP primary comparison, 2% geometric-mean P99 margin, win on at least 2/3 development rows, F7 guards (≤5% geometric-mean and ≤10% on any row), D3QN/reward, three episodes per model, 768 updates per model, 24-cell budget, no checkpoint selection and descriptive-only n=3 uncertainty in [[modrl-graph-set-mlp-mapreduce-pilot]]. No reference outcomes, training episodes, development outcomes or formal evaluation data have been opened.
+
+## [2026-12-14] amendment | Pilot interpretation before development outcomes
+- Clarified that the 2% Graph–Set/MLP threshold applies to the geometric mean across all three development rows; the separate recurrence condition is lower P99 on at least 2/3 rows, without a per-row 2% requirement. The F7 guard remains geometric-mean ratio ≤1.05 and no row >1.10.
+- Recorded that the pilot uses one fixed network initialization per architecture and three training episodes per model (one per training row), so a pass is suggestive and a failure is weak evidence. A powered confirmatory study is considered only if both the representation gate and F7 guard pass. These are interpretive clarifications; the numeric gates and model settings did not change.
+
+## [2026-12-15] diagnostic | Pilot training checkpoint and heartbeat audit
+- The MLP completed all three training rows and saved its final checkpoint; all request cohorts completed. Graph–Set completed only seed 20031 and saved a 256-update recovery checkpoint, then was stopped during uncheckpointed seed 20087 at sim_t=700.56/1,560 s. No development outcomes were opened.
+- The apparent 951–956 s stall was caused by monitoring stale per-seed heartbeat files, not a simulator hang: heartbeat writes occur only every 1,024 popped events after the wall interval, with no forced final write. Completed MLP episode records confirm normal termination. Graph–Set's first episode likewise completed and then advanced to the next seed.
+- Saved scorer profiles show Graph–Set at 7.26 ms mean / 8.92 ms P95 versus MLP at 2.98–3.16 ms mean / 3.66–4.05 ms P95. The Graph–Set stop traceback was inside a PyTorch linear forward call. The exact active-workflow count, per-function queue depths and last event kinds were not captured; no live MLP stack remained to collect.
+- Estimated Graph–Set training remaining from the saved checkpoint is approximately 1.5–1.9 hours. Training remains paused pending a decision; no model was resumed or optimized.
+- The saved Graph–Set and MLP training records carry different freeze-file hashes. Direct manifest comparison found only registration wording / interpretive additions; seeds, numeric gates, reward, architecture and training settings match. Both exact manifests are archived under the pilot output directory. No development outcomes were opened, and no active job remains on either helper.
+
+## [2026-12-15] result | Graph–Set training resumed and completed
+- Resumed from the seed-20031 checkpoint without changing code, inputs, or settings. Re-ran seed 20087 from its beginning, then completed seed 20136. All three Graph–Set training episodes completed their request cohorts, retained 4,096 transitions each, and applied 256 updates per row (768 total); the final checkpoint and per-episode records are saved under `output/data-analysis/modrl-graph-set-mlp-pilot-v1/training/`.
+- Total recorded Graph–Set episode wall time was 7,087.10 s (118.12 min). The final checkpoint SHA-256 is `280c2fe53dc39b244520f954326619b5e950efc805865134f05a3da1d54cdda4`; the frozen training-input hash remains `a1bc83aac89fbf0e45d3e186b09ddcc2999467bfd8312cbe6daae7f60a8037ed`. MLP remains under its separate archived hash `0ea6ba1a4e55cb50ed5740d99320a47639387d1f90634073e2b763050c3b8ca0`; the recorded differences are registration/interpretive wording, not training settings.
+- The run completed despite a brief stale heartbeat near simulated time 960 s; the episode record and checkpoint confirm completion. Development outcomes remain unopened. Detailed row metrics, draw hashes, scorer timing, and artifact hashes are recorded in `output/data-analysis/modrl-graph-set-mlp-pilot-v1/training/training-resume-completion.json`.
+
+## [2026-12-15] run | Matched Graph–Set versus MLP development pilot
+- Rechecked the frozen-input checksum and all 63 hashed source files, the training-only normalizer, both final checkpoint hashes, and the three reserved development rows on edge2, edge3 and edge4. All checks passed; no development result files existed before launch.
+- Started the registered four arms (native F7, completion-time, Graph–Set D3QN, information-matched MLP D3QN) for seeds 20246, 20325 and 20355. Each row's arms run sequentially on one helper; the three rows run in parallel. Formal evaluation data remain closed. Worker assignments and process IDs are recorded in `output/data-analysis/modrl-graph-set-mlp-pilot-v1/development-launch.json`.
+
+## [2026-12-15] result | Graph–Set versus MLP MapReduce pilot
+- Completed all 12 development cells. The registered summary verified matching arrivals, initial layouts, keyed service draws and completion counts across the four arms for each row.
+- Graph–Set had higher P99 than MLP on all three rows. Its geometric-mean P99 ratio to MLP was 1.0375, with a descriptive source-row bootstrap interval of 1.0207–1.0538. The primary gate failed. The ratio to F7 was 1.0431 and the F7 guard passed.
+- The pilot uses three development rows and one network initialization per model. The result is exploratory. Formal evaluation remains closed. Results are in `output/data-analysis/modrl-graph-set-mlp-pilot-v1/development-summary.json`.
+## [2026-12-16] result | Block SA versus large-neighborhood SA
+- Compared both methods on five consumed MapReduce states, with 12 candidate replays per method per state. All 120 candidate replays matched the reference arrival, service-draw and completion-cohort hashes; five F7 reference replays reproduced saved metrics.
+- Large-neighborhood search achieved at least 2% lower best-of-budget P99 than block SA on 0/5 states. Block SA produced 26/60 candidates worse than F7; large-neighborhood SA produced 32/60. These are exploratory search results on selected states and include hindsight selection.
+- The registered recurrence gate failed. No Graph–Set versus Ridge comparison was started. Search CPU totals were 3,528 s and 3,374 s respectively, dominated by simulator replays. Results and the preflight schema correction are recorded in `results/host-network/outcome-window-study/lns-block-comparison-v1/`.
+
+## [2026-12-15] result | Reduced-feature block-SA surrogate
+- Completed 360 matched candidate replays on 30 states, then trained three Graph–Set initializations and a Ridge comparator. The source-row-disjoint split uses previously consumed data.
+- Held-out mean within-state Spearman was 0.303 against 0.5. The common-score predicted-search gate passed 4/5, which does not establish a realized gain. Stopped before gated replay validation.
+- Signed log-P99 error correlated with recorded mover activity (−0.739, row-bootstrap interval −0.976 to −0.409). This post-decision association cannot establish causation. See [[block-sa-surrogate-test]] and `results/host-network/outcome-window-study/surrogate-reduced-v1/` for the diagnostic, costs and limitations.
+
+## [2026-12-15] result | Mover-history placement ranking
+- Verified full-run instrumentation parity with 392 captured mover relocations and identical arrivals, completed workflow makespans and event hash.
+- Collected 96 matched candidate outcomes over 16 limited-provenance MapReduce development rows. On four held-out rows, mean within-state Spearman was 0.342 for Graph–Set, 0.432 with history, and 0.693 for Ridge with history. All selected F7 on all four states, with a worst 8.54% candidate-bank regret.
+- Fitting implementation was frozen after collection began and before inspecting outcome values. See [[block-sa-surrogate-test]] for provenance, feature and sample-size limitations.
+
+## [2026-12-15] result | Balanced placement candidate bank
+- The preceding 80-candidate bank contained 4 small, 27 medium and 49 large changes from F7, with 0, 0 and 7 material P99 wins in those bands.
+- Registered and replayed one feasible candidate in each band on each of 16 previously consumed MapReduce states. Branch arrival, cohort and keyed service-draw hashes matched. None of the 48 new candidates improved P99 by at least 2%.
+- On four previously inspected held-out rows, mean within-state Spearman was 0.379 for Graph–Set with and without history and 0.329 for Ridge with history. Mean regret was 0.282%, 0.282% and 16.845% respectively, with one large Ridge error. See [[block-sa-surrogate-test]] for the four-candidate-bank and source-provenance limitations.
+
+## [2026-12-15] result | Coordinated-exchange generator comparison
+- Replayed three block-MILP candidates per state on 16 consumed MapReduce development states against three matched balanced-bank candidates. Arrival, cohort and keyed service-draw hashes matched.
+- One non-diagnostic source row passed both the 2% F7 and 2% balanced-generator improvement conditions, below the preregistered three-row gate. Diagnostic seed 25013 also improved but was excluded from the count. One state's best coordinated candidate regressed 53.40% versus F7.
+- The gate failed, so Graph–Set and Ridge were not trained. See [[block-sa-surrogate-test]] and `results/host-network/outcome-window-study/coordinated-exchange-v1/` for the fixed-budget, change-limit and provenance qualifications.
+## [2026-12-15] result | Seven-controller outcome-supervised comparison
+- Completed 128 native baseline cells against the 96 saved Graph–Set, Ridge and F7 cells. All 32 workload/window cases matched arrival and completion-cohort hashes.
+- Recorded P99 and limitations in [[seven-controller-comparison]]. No model was retrained.
+
+## [2026-12-15] query | Graph–Set against Ridge and F7
+- Checked joint P99 wins, sensitivity to individual windows and the distribution of validation regret. Recorded the saved-data analysis in [[graph-set-joint-wins]]. No new simulations or fitting.
+
+## [2026-12-15] registration | Relative-regret checkpoint selection
+- Registered [[graph-set-relative-regret]] before fitting. Four grouped folds compare two checkpoint criteria on identical training paths against Ridge and F7 using the existing outcome archive. First and later decisions are separate.
+
+## [2026-12-16] result | Graph–Set relative-regret comparison
+- Completed all 12 training paths and four Ridge fits. Verified checkpoint selection and 384 out-of-fold decisions across 24 source rows. See [[graph-set-relative-regret]] for both strata and the preregistered decision.
+- First-decision mean relative regret was 5.600 points for revised Graph–Set, 2.922 for seconds-based selection, 4.964 for Ridge and 2.231 for F7. The primary criterion failed. Later differences were small with 44/288 multiple-option banks. No controller rollout was started.
+
+## [2026-12-16] query | Original Graph–Set placement choices
+- [[graph-set-choice-audit]] verifies 528 decisions across the 32 archived Graph–Set runs. Of 144 calls with alternatives, 79 selected a non-F7 proposal. Seven complete runs reproduced native F7 event hashes. No simulation or fitting.
+
+## [2026-12-16] query | Placement independence
+- [[independent-placement-check]] reproduces 384 archived fold decisions. Removing F7 leaves 252 empty banks. Forced alternatives increase both material wins and harms at the first callback.
+- Added a separate count-driven prototype. Verified placement without F7's proposal on 24 saved states and checked the eight one-replica packing shortfalls independently. No simulations, training or changes to the evaluated controller.
+
+## [2026-12-16] result | Independent placement replay pilot
+- [[independent-placement-check]] records 40 matched replays. No selector met the two-of-three recurrence gate in any workload. Count differences confound native F7 comparisons outside MapReduce. Training remains on hold.
+- The pilot protocol spoke of candidate-family recurrence, whereas its report code tested the same selector's recurrence. MapReduce had two family-level wins across different selectors. The discrepancy was documented without retroactively changing the pilot's recorded decision.
+
+## [2026-12-16] result | Count-matched independent placement headroom
+- [[independent-placement-headroom]] records the preregistered six-row-per-workload follow-up. All 144 one-decision replays passed native parity, identical applied counts and layouts, and matched arrival, cohort and keyed-draw hashes.
+- Extra independent choices beat both F7 and the simple rule by at least 2% on 0/6 MapReduce, 1/6 Video, 0/6 ML and 1/6 ExCamera rows. The registered two-row, two-demand recurrence gate stopped transformer training for this candidate family. The ExCamera win also reduced cross-host traffic; the Video win raised moves and traffic. Formal evaluation remained closed.
+
+## [2026-12-16] development | Coverage-aware placement preflight
+- [[coverage-aware-placement]] records the saved-data audit, bounded generator and allocator checks.
+- Stage 4 remains on hold. The preflight found 29 eligible states and 352 distinct prospective replay branches.
+
+## [2026-12-16] result | Coverage-aware placement Stage 4
+- [[coverage-aware-placement]] records 352 matched branches and native parity on 29 states.
+- Recurrence gate failed for MapReduce, Video and ExCamera. ML has five eligible states and is descriptive only. No transformer training was started.
+
+## [2026-12-16] query | Independent placement failure analysis
+- [[coverage-placement-diagnosis]] checks the saved Stage 4 shortlist and breaks down the score in three MapReduce cases. Ten states contained a 2% gain over native F7. Coverage captured one and the simple rule captured four.
+- The registered stop stands. No new simulations or training.
+
+## [2026-12-16] analysis | Placement exchange task traces
+- [[placement-exchange-mechanisms]] records matched request and task traces for six consumed states. All 13 branches passed replay parity.
+- The exploratory traces suggest shuffle queue displacement and workflow-specific trade-offs. No transformer was trained.
+
+## [2026-12-16] analysis | Exchange scorer on matched states
+- [[exchange-scorer-comparison]] records the deterministic scorer and matched saved-branch comparison across four workloads.
+- No material 2% wins or harms in 29 states. No transformer training or fresh traces.
+
+## [2026-12-16] analysis | Exchange scorer component diagnosis
+- [[exchange-score-components]] decomposes saved candidate scores and fixed single-term ablations. Incoming and downstream penalties often rank winning layouts poorly.
+- No new simulations or training.
+
+## [2026-12-16] analysis | Route-aware exchange scorer
+- [[route-exchange-scorer]] records a fixed route-proxy scorer, 13 saved-history checks and matched four-workload results.
+- One ≥2% ExCamera win and no ≥2% harms on consumed states. Queue prediction remains inaccurate in several cases. No new simulation or training.
+
+## [2026-12-16] analysis | Placement availability instrumentation
+- [[placement-availability-check]] records four native matched full-run parity checks and node/function forecast comparisons.
+- Captured already-sent task destinations, replica availability, all starts, and end queues. No training.
+
+## [2026-12-16] analysis | Observed exchange scorer
+- [[observed-exchange-scorer]] records four consumed matched-state comparisons and node/function forecast errors.
+- Selections unchanged from prior scorer. No fresh simulations or training.
+
+## [2026-12-16] analysis | Balanced exchange accounting
+- [[balanced-exchange-accounting]] records an in-flight debit and revised replica accounting on four consumed states.
+- Four native parity replays measured queue flows. The corrected scorer did not improve P99; no transformer was trained.
+
+## [2026-12-16] analysis | Two placement scorer tests
+- [[placement-scorer-two-tests]] records the blocked progress forecast and source-row-held-out current-state scorer.
+- The scorer found one material win and two material harms. No simulations or transformer training were run.
+
+## [2026-12-16] closure | Saved-data placement scorer path
+- [[placement-scorer-two-tests]] records the H-B failure, the Stage 0 procedural deviation, and the incoming-term comparator limitation.
+- The saved-data path is closed. Recommend writing up the bounded negative alongside [[seven-controller-comparison]]. H-A instrumentation remains unauthorized. No runs or training were started.
+
+## [2026-12-16] result | Placement progress instrumentation
+- [[placement-progress-instrumentation]] records four native F7 parity checks and readiness coverage. All passed on consumed training scenarios.
+- Hindsight placement and transformer training remain unstarted.
+
+## [2026-12-17] result | Hindsight placement pilot
+- [[placement-progress-instrumentation]] records four matched one-callback hindsight branches. All retained the native F7 layout and P99. The tested allocator has no demonstrated gain on these states.
+
+## [2026-12-17] correction | Hindsight placement feasibility
+- [[placement-progress-instrumentation]] corrects the MapReduce callback to 12 and records the zero-change constraint at all four callbacks. The four ties cannot test the value of forecasting. The separate ML whole-policy result is exploratory. Saved records only.
+
+## [2026-12-17] analysis | Saved readiness layout ranking
+- [[saved-readiness-layout-ranking]] compares F7, simple and hindsight choices from the same count-matched independent bank on four consumed callbacks. All selected full-run outcomes came from matched saved branches. No new simulations or training were started.
+
+## [2026-12-17] analysis | Why the ML and ExCamera winners ranked poorly
+- [[saved-readiness-layout-ranking]] decomposes the scores and checks paired histories. ML exposed a later packing change, while ExCamera exposed delays on the final parallel input and serial stages. The packing preview is post-hoc. No new simulations or training.
+
+## [2026-12-17] analysis | Capacity preview and critical paths
+- [[packing-critical-path]] ranks 352 saved Stage 4 branches. Outside the discovery rows the two-relocation rule selected one of four opportunities. Only the broader ExCamera sensitivity showed repeated gains. Packing alone captured both. No new simulation or training.
+
+## [2026-12-17] analysis | Transient congestion from unfinished tasks
+- [[transient-congestion]] compares nominal DAG projections and packing on four saved decisions. Queue estimates remain inaccurate and no repeatable gain is established. No new simulations or training.
+
+## [2026-12-17] analysis | First re-layout opportunity screen
+- [[first-relayout-opportunity-audit]] records the frozen retrospective screen on 128 saved workload-window states. MapReduce and ExCamera pass; Video and ML fail. No new simulations or training.
+
+## [2026-12-17] analysis | First re-layout selector comparison
+- [[first-relayout-selector-audit]] compares frozen selectors on 64 matched saved banks. Ridge leads on MapReduce validation; Graph–Set leads on ExCamera validation but misses two material opportunities. Training remains on hold.
+
+## [2026-12-17] analysis | First re-layout score diagnosis
+- [[first-relayout-score-diagnosis]] compares candidate scores and linear feature contributions for the four MapReduce validation opportunities. It records input and loss differences without attributing causality. No training or simulations.
+
+## [2026-12-17] analysis | Feature-matched ranking comparison
+- [[feature-matched-ranking-study]] compared a ranking-trained Graph–Set with a refitted Ridge on a 16/4/4 split of previously consumed MapReduce rows. The four-row test favored Graph–Set descriptively, with one material opportunity. No new simulations ran.
+- [[feature-matched-ranking-results]] records 1.16% geometric test P99 reduction for Graph–Set versus 0% for Ridge on four reused-source rows. Six training harms limit confidence.
+
+## [2026-12-17] analysis | Ranking regression and follow-up
+- [[feature-matched-regression-audit]] records multiple large training harms and reconciles the two Ridge comparisons. [[feature-matched-fresh-ranking-registration]] freezes a direct 8/12 held-out-row gate, pending verifiable fresh source rows. No new outcomes or training.
+
+## [2026-12-17] analysis | Harm-weighted ranking
+- [[feature-matched-harm-penalty]] reduced the three motivating training errors but lost the other-row gains and created a 53.31% regression. The old test was not rescored. [[feature-matched-fresh-ranking-registration]] records the limited-provenance follow-up amendment.
+
+## [2026-12-17] analysis | Limited-provenance ranking follow-up
+- [[feature-matched-fresh-ranking-results]] records 8 wins, 1 tie and 3 losses against matched Ridge. The frequency gate passed, while Graph–Set's geometric P99 was 1.65% worse. [[feature-matched-harm-penalty]] failed its training gate and the old test was not rescored.
+
+## [2026-12-17] analysis | Placement abstention calibration
+- [[placement-abstention-test]] records Spearman −0.273 and Pearson −0.049 on 12 reused rows. The calibration gate stopped the threshold sweep. No training or simulations.
+
+## [2026-12-17] analysis | Boosted placement selector
+- [[placement-xgboost]] compares one frozen shallow XGBoost fit with the original Ridge on saved banks. It avoided the two large Ridge harms on the 12 later MapReduce rows but missed most material wins. No new simulations or formal holdouts were used.
+
+## [2026-12-17] analysis | Placement harm classification
+- [[placement-harm-feasibility]] records weak held-out discrimination and the benefit lost at lower thresholds. No transformer training or simulations were run.
+
+## [2026-12-17] analysis | Decision-time placement risk features
+- [[placement-risk-features]] compares static exposure features with the previous classifier. Later development discrimination improved while training-fold performance remained weak.
+
+## [2026-12-17] analysis | Separate-row risk validation
+- [[placement-risk-validation]] records weak harm discrimination on 15 separate source rows. Graph–Set training remains on hold.
+
+## [2026-12-17] analysis | Placement warning signals
+- [[placement-risk-diagnosis]] traced all three early detections to a single extrapolated feature on one row. Recent mover exposure and busy capacity caught severe harms but rejected most gains. Graph–Set risk training stays on hold.
+
+## [2026-12-17] analysis | Function-specific exchange ranking
+- [[placement-exchange-ranking]] compared aggregate, per-function and per-node/function features on saved MapReduce exchanges. Later banks had no matched-size win/catastrophe pairs. Transformer training remains on hold.
+
+## [2026-12-17] analysis | Matched placement exchanges
+- [[matched-exchanges]] completed 24 parity-checked replays on six reused MapReduce rows. No alternative reached a 2% gain or 20% harm. The strict ranking test remains unresolved and transformer training stays on hold.
+
+## [2026-12-17] analysis | Exchange size and donor exposure
+- [[matched-exchange-audit]] recovers 112 same-size comparisons from prior searches, corrects the live donor reference and verifies a broader feasible generator. Full-bank selection remains unreliable. No new simulations or training.
+
+## [2026-12-17] study | Broad matched structural exchanges
+- [[matched-structural-replay]] records 24 matched replays and per-function and DAG-edge diagnostics. Four of six states offered material wins; fixed structural scores did not reliably select them. Training remains on hold.
+
+## [2026-12-17] analysis | Congestion in placement branches
+- [[congestion-branch-trace]] records nine parity-checked instrumented branches. Shuffle waiting dominates the harmful tail paths. Predictability remains unverified.
+
+## [2026-12-17] analysis | Incoming shuffle capacity predictor
+- [[shuffle-capacity-predictor]] evaluates the fixed score on archived source rows. It misses most available wins. Graph–Set training remains on hold.
+
+## [2026-12-17] analysis | Time-dependent shuffle demand
+- [[route-shuffle-capacity]] compares time-dependent and static scores on matched candidate subsets. Most opportunities remain unselected.
+
+## [2026-12-17] analysis | Capacity-aware shuffle routing
+- [[shuffle-routing-diagnostic]] records nine verified control replays and nine corrections on three consumed MapReduce rows. The correction reduced P99 in every branch, including 3.36% geometric mean on F7 layouts with higher cross-host traffic. Independent validation remains open. No Graph–Set training.
+
+## [2026-12-17] study | Capacity-aware routing validation
+- [[capacity-aware-routing-validation]] reports 96 matched synthetic development runs across MapReduce, ML, Video and ExCamera. The routing rule passed no per-workload consistency gate. MapReduce gains were concentrated at low load. The small feasible placement bank found no material P99 headroom and does not support Graph–Set training.
+
+## [2026-12-17] registration | Fixed-budget placement headroom
+- [[capacity-aware-placement-budget-study]] preregisters a fixed one-exchange placement budget, three deterministic candidate objectives, a simple rank-sum selector, and per-workload P99 gates. Fresh synthetic seeds 41101–41106 are reserved. No new outcomes opened.
+
+## [2026-12-18] study | Fixed-budget placement headroom results
+- [[capacity-aware-placement-budget-results]] reports 96 matched branches. The fixed budget produced three feasible alternatives in all 24 states, but no trace reached the 2% P99 opportunity threshold. The simple rank-sum scorer had no material opportunity to capture. Graph–Set training is not authorized by the registered gates.
+- The first candidate-run attempt stopped on a stale arm-name mapping before writing candidate outcomes. The repair manifest records the one-line fix. Completed keep baselines were reused, and the repaired candidate branches passed matching checks.
+- The experiment variants are named `F7-CAJ-Router-Diagnostic-v1` and `F7-FX1-Placement-Diagnostic-v1`. Both remain testbed-only wrappers around `F7-Frozen7`.

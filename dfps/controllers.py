@@ -640,7 +640,7 @@ class _HopFactor:
         return new
 
 
-def _place_shortfall(cur, n_f, fw, ecc, dem, busy, mu, t_hop_f, W, B, fill_leftover, h, fac=None, passes=0, rmin=2):
+def _place_shortfall(cur, n_f, fw, ecc, dem, busy, mu, t_hop_f, W, B, fill_leftover, h, fac=None, passes=0, rmin=2, actions=None):
     """Shortfall-first fill (PL-5, 9 Nov 2026): the same host score as PL-4, but the next container goes to the function furthest below its target (missing / target; ties to the larger
     container) instead of the best gain across all functions, and leftover space follows the same rule. PL-4's order left the unmet capacity on a few functions.
     passes = 0: one container per pricing (PL-5). passes = R (PL-5p): R passes over the functions, each priced once per pass and placing missing / (passes left) containers
@@ -709,6 +709,8 @@ def _place_shortfall(cur, n_f, fw, ecc, dem, busy, mu, t_hop_f, W, B, fill_lefto
             new, _ = price(f, c, hosts, -1.0)
             for k in pick(-new, hosts, q, rmin if passes else 0):
                 X[k, f] -= 1
+                if actions is not None:
+                    actions.append((-1, f, k))
                 c[k] -= 1.0
                 bump(f, k, -1.0)
                 left -= 1
@@ -719,6 +721,8 @@ def _place_shortfall(cur, n_f, fw, ecc, dem, busy, mu, t_hop_f, W, B, fill_lefto
 
     def place(f, k):
         X[k, f] += 1
+        if actions is not None:
+            actions.append((1, f, k))
         free[k] -= fw[f]
         need[f] -= 1
         bump(f, k, 1.0)
@@ -736,6 +740,8 @@ def _place_shortfall(cur, n_f, fw, ecc, dem, busy, mu, t_hop_f, W, B, fill_lefto
                 raise ValueError("no feasible layout: a function with no instance fits nowhere")
             _, k, g = min(donors)
             X[k, g] -= 1
+            if actions is not None:
+                actions.append((-1, int(g), int(k)))
             free[k] += fw[g]
             bump(int(g), k, -1.0)
             place(f, k)
@@ -785,7 +791,7 @@ def _place_shortfall(cur, n_f, fw, ecc, dem, busy, mu, t_hop_f, W, B, fill_lefto
 
 def queue_aware_placement(sc, rates=None, counts=None, cur=None, o_w=None, origin_weight=1.0, busy=None, tau=1.0,
                           queue_term=True, util_clip=0.97, affinity=True, struct=None, size_aware=False, fill_leftover=True, fast_cost=False, lazy=False, thin=0, incr=False,
-                          fill=None, fill_passes=0):
+                          fill=None, fill_passes=0, actions=None):
     """Capacity- and queue-aware incremental placement (2026-10-23): the k-median of `kmedian_placement` with a cost that
     knows containers have finite capacity.
 
@@ -844,8 +850,11 @@ def queue_aware_placement(sc, rates=None, counts=None, cur=None, o_w=None, origi
                 fac = getattr(sc.network, "_hop_factor", None)
                 if fac is None or fac.N != N:
                     fac = sc.network._hop_factor = _HopFactor(h, tau)
-            return _place_shortfall(cur, n_f, fw, ecc, dem, busy, mu, t_hop_f, W, B, fill_leftover, h.astype(np.intp), fac=fac, passes=int(fill_passes))
-        return _place_incremental(cur, n_f, fw, ecc, dem, busy, mu, t_hop_f, W, B, fill_leftover)
+            return _place_shortfall(cur, n_f, fw, ecc, dem, busy, mu, t_hop_f, W, B, fill_leftover, h.astype(np.intp), fac=fac, passes=int(fill_passes), actions=actions)
+        if actions is None:
+            return _place_incremental(cur, n_f, fw, ecc, dem, busy, mu, t_hop_f, W, B, fill_leftover)
+    if actions is not None:
+        raise ValueError("Placement recording requires weighted PL-5")
 
     def share(f):
         """r_d for function f: requests per second arriving at each node (zeros where nothing pulls f)."""

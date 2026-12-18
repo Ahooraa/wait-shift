@@ -1,0 +1,7 @@
+# Balanced exchange accounting check
+
+Exploratory, on the four already inspected native F7 states and their saved matched 12-layout banks. No new simulations or training. The native layout is the forecast-calibration reference. Every selected alternative uses the same archived counts, candidate bank, controller continuation and matched arrival, service-draw and cohort hashes. A single callback changes; subsequent F7 behavior remains active.
+
+The previous model added already-sent tasks on top of a steady-state DAG rate forecast and treated busy replicas as queued jobs. The revised model debits known in-flight tasks against the earliest predicted bins by function, then adds them once at their assigned nodes. This is a conservative aggregate approximation, since rate forecasts do not identify individual tasks. It separately models nominal busy release and cold startup throughout 60 seconds. Pending additions are approximated. Assigned destinations may change.
+
+Compare previous, revised accounting without in-flight debit, and revised accounting with debit. Select lowest nominal queue cost with existing bank order for ties. Report P99 and moves against native F7. Compare node/function start WAPE and 60-second queue L1. Net queue entries = end queue minus initial queue plus starts. This includes net relocations and forced reroutes, and is not a direct count of newly ready tasks. The no-debit arm isolates the debit within the revised accounting. No tuning on these outcomes.

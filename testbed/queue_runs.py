@@ -70,6 +70,10 @@ def build_azure_plan(spec):
         for arm in systems:
             argv = ["testbed/controller_check.py", "--arm", arm, "--app", app, "--ne", "10", "--rho", str(rho), "--duration", str(warm + window), "--warmup", str(warm),
                     "--drain", str(drain), "--seeds", str(seed), "--arrivals", spec["arrivals"], "--weights", spec.get("weights", "memory")]   # 13 Nov: CAP-W2, never CAP-U
+            if spec.get("network_model"):
+                argv += ["--network-model", spec["network_model"]]
+            if spec.get("network_profile"):
+                argv += ["--network-profile", spec["network_profile"]]
             ps = spec.get("payload_scale")
             if ps:                                                   # 15 Nov 2026 (user): payload-scale sensitivity; the scale is part of the item id
                 argv += ["--payload-scale", str(ps)]

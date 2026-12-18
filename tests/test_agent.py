@@ -255,3 +255,15 @@ def test_the_open_files_limit_is_raised_to_the_hard_limit():
         assert hard == hard0 and soft == (hard0 if hard0 != resource.RLIM_INFINITY else 1048576) and soft > 256
     finally:
         resource.setrlimit(resource.RLIMIT_NOFILE, (soft0, hard0))
+
+
+def test_host_aware_local_transfer_uses_effective_distance_and_counts_volume(one):
+    _, client, _ = one
+    client.call("configure", nodes={0: {"ecc": 3, "esc": 100}, 1: {"ecc": 2, "esc": 40}},
+                peers={}, net={"bw_MBps": 10, "hops": [[0, 0.01], [0.01, 0]]}, payload_scale=100)
+    client.call("send_state", src_node=0, dst_node=1, state_id="host", size_MB=30, transfer_id="host")
+    event = client.wait_event("transfer_done", transfer_id="host", timeout=5)
+    assert event["nominal_s"] == pytest.approx(.03)
+    counters = client.call("status")["counters"]
+    assert counters["same_host_mb"] == 30
+    assert counters["cross_host_mb"] == 0

@@ -156,3 +156,17 @@ def test_live_makespan_starts_at_the_scheduled_arrival_time(agents):
     got = sorted(t for _, t, _, _ in sim.request_log)
     assert len(got) == r["n_completed"] > 0
     assert set(got) <= set(sched)                                                  # exactly the scheduled times, not the (later) times the hub handled them
+
+
+def test_host_aware_live_transfers_record_both_physical_paths(agents):
+    sc = scenario(scale=0.2)
+    link = make_link(agents, sc.network.ne)
+    hosts = [int(link.node_agent[n][1:]) for n in range(sc.network.ne)]
+    sc.network.use_hosts(hosts, local_bw=1000, remote_bw=10)
+    sim = LiveSim(sc, placement(sc), seed=1, warmup=0.0, duration=30.0, link=link, drain_s=400.0)
+    result = sim.run()
+    assert result["n_unfinished"] == 0
+    resources = result["resources"]
+    assert resources["same_host_mb"] > 0
+    assert resources["cross_host_mb"] > 0
+    assert resources["state_mb"] == pytest.approx(resources["same_host_mb"] + resources["cross_host_mb"])

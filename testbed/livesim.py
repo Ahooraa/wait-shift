@@ -66,6 +66,12 @@ class LiveLink:
 
     def configure(self, sc):
         names = list(self.clients)
+        hosts = getattr(sc.network, "hosts", None)
+        if hosts is not None:
+            groups = {name: index for index, name in enumerate(names)}
+            actual = [groups[self.node_agent[k]] for k in range(sc.network.ne)]
+            if not np.array_equal(hosts, actual):
+                raise ValueError("HOST-1 physical host mapping differs from the live agents")
         peers = {k: [self.clients[a].host, self.clients[a].port] for k, a in self.node_agent.items()}
         hops = sc.network.h.tolist()
         for a in names:
@@ -73,6 +79,8 @@ class LiveLink:
             rep = self.clients[a].call("ping")
             if abs(rep["speed"] - self.speed) > 1e-9:
                 raise RuntimeError(f"agent {a} runs at speed {rep['speed']}, LiveSim at {self.speed}")
+            if hosts is not None and rep.get("version", 0) < 3:
+                raise RuntimeError(f"agent {a} must be updated for HOST-1 transfer accounting")
             self.clients[a].call("configure", nodes={k: {"ecc": BIG, "esc": BIG} for k in mine}, peers=peers,
                                  net={"bw_MBps": sc.network.bw, "hops": hops}, payload_scale=self.payload_scale)
 
@@ -235,6 +243,9 @@ class LiveMixin:
             out[f"cold_{name}"] = tot["cold"]
         d = lambda key: sum(hi[a]["counters"][key] - lo[a]["counters"][key] for a in hi)
         out.update(relocated_mb=d("reloc_sent_mb"), relocated_transfers=d("reloc_sent_transfers"), relocated_real_bytes=d("reloc_sent_bytes"), state_mb=d("sent_mb"))
+        if getattr(self.net, "hosts", None) is not None:
+            out["same_host_mb"] = d("same_host_mb")
+            out["cross_host_mb"] = d("cross_host_mb")
         out["mean_containers"] = out["provisioned_container_s"] / max(1e-9, out["window_s"])
         out["mean_capacity"] = out["provisioned_capacity_s"] / max(1e-9, out["window_s"])
         return out

@@ -31,7 +31,8 @@ class Instance:
 
 
 class Req:
-    __slots__ = ("id", "wf", "origin", "t_arr", "plan", "pending", "left", "t_done", "held")
+    __slots__ = ("id", "wf", "origin", "t_arr", "plan", "pending", "left", "t_done", "held",
+                 "task_status", "task_actual_node", "task_queue_node", "task_start_time")
 
 
 class Run:
@@ -128,6 +129,9 @@ class Sim:
         self.buckets = np.zeros((self.lam_w, self.F, self.N))
         self.lam = np.zeros((self.F, self.N))
         self._fst_cache, self.waiting, self.active = {}, deque(), 0
+        # Live DAG-state bookkeeping is opt-in. Ordinary F7/baseline runs do
+        # not allocate per-request task-status arrays or maintain this index.
+        self._router_state_tracking = False
         for k in range(self.N):
             if float((X[k] * sc.fw).sum()) > sc.ecc[k] + 1e-9:
                 raise ValueError(f"placement exceeds ecc_{k}")
@@ -136,6 +140,8 @@ class Sim:
                     self.inst[k][f].append(Instance(f, k, IDLE))
                     self.inst_active.add(k * self.F + f)
                 self.cnt[f, k] = int(X[k, f])
+        # Actual idle instances, independent of the target counts in cnt.
+        self._late_idle = self.cnt.T.tolist() if self.late_bind else None
         self._n_inst, self._t_acct, self.inst_s, self.n_add_blocked = int(np.asarray(X).sum()), 0.0, 0.0, 0
         # heterogeneous sizes (2026-11-02): containers already in the final count (cnt) that wait for room on their node, because
         # the capacity they need is still held by a busy instance marked for removal or conversion. Started, in order, as soon as
@@ -163,7 +169,13 @@ class Sim:
     def _at(self, t, kind, a=None, b=None, c=None):
         if self.track_res:
             self._track_transfer(kind, a)
-        heapq.heappush(self.events, (t, next(self.seq), kind, a, b, c))
+        seq = next(self.seq)
+        router_policy = self.__dict__.get("router_policy")
+        if router_policy is not None:
+            callback = getattr(router_policy, "event_scheduled", None)
+            if callback is not None:
+                callback(self, t, seq, kind, a, b, c)
+        heapq.heappush(self.events, (t, seq, kind, a, b, c))
 
     def _track_transfer(self, kind, a):
         """Resource tracking: the state moves an event schedules. `_stt` is also called for estimates, so (as testbed/livesim.py does for the real transfers) the entries logged
@@ -179,6 +191,11 @@ class Sim:
         if ent and self.in_window(self.now):
             mb = sum(e[2] for e in ent if e[0] != e[1])
             self._tr_state_mb = self.__dict__.get("_tr_state_mb", 0.0) + mb
+            hosts = getattr(self.net, "hosts", None)
+            if hosts is not None:
+                local = sum(e[2] for e in ent if e[0] != e[1] and hosts[e[0]] == hosts[e[1]])
+                self._tr_same_host_mb = self.__dict__.get("_tr_same_host_mb", 0.0) + local
+                self._tr_cross_host_mb = self.__dict__.get("_tr_cross_host_mb", 0.0) + mb - local
             if kind == "enqueue":
                 self._tr_reloc_mb = self.__dict__.get("_tr_reloc_mb", 0.0) + mb
 
@@ -212,7 +229,7 @@ class Sim:
         same_t, n_same = None, 0
         hb_path, n_ev, hb_next = os.environ.get("DFPS_HEARTBEAT"), 0, 0.0        # 15 Nov 2026: optional progress line (wall s, simulated s, events, active, waiting); changes nothing in the run
         while self.events:
-            t, _, kind, a, b, c = heapq.heappop(self.events)
+            t, seq, kind, a, b, c = heapq.heappop(self.events)
             if t > self.t_end:
                 break
             if hb_path:
@@ -230,11 +247,24 @@ class Sim:
             if self.track_res:
                 self._res_step(t)
             self.now = t
+            router_policy = self.__dict__.get("router_policy")
+            if router_policy is not None:
+                callback = getattr(router_policy, "event_started", None)
+                if callback is not None:
+                    callback(self, t, seq, kind, a, b, c)
             if self._snap_due and self._snap_due[0][0] <= t:      # trace only: snapshots due before this event (state as of their due time)
                 self._snap_fire(t)
             h.update(f"{t:.9f}|{kind}|{a if isinstance(a, int) else ''}|{b if isinstance(b, int) else ''};".encode())
             getattr(self, "_ev_" + kind)(a, b, c)
         self.n_unfinished = self.active + len(self.waiting)
+        router_policy = self.__dict__.get("router_policy")
+        if router_policy is not None:
+            callback = getattr(router_policy, "end_run", None)
+            if callback is not None:
+                # Events scheduled beyond the drain horizon (for example the
+                # next arrival or periodic rate tick) do not make a completed
+                # workload cohort truncated.
+                callback(self, truncated=bool(self.n_unfinished))
         if self.track_res:
             self._res_step(self.duration)
         res = self.results()
@@ -268,6 +298,9 @@ class Sim:
             out[f"warm_idle_{name}"], out[f"busy_{name}"], out[f"cold_{name}"] = acc[kind]["idle"], acc[kind]["busy"], acc[kind]["cold"]
         out["relocated_mb"] = float(self.__dict__.get("_tr_reloc_mb", 0.0))               # nominal MB of input states actually moved between nodes for relocated or rerouted requests
         out["state_mb"] = float(self.__dict__.get("_tr_state_mb", 0.0))                   # every state moved between nodes (workflow data flow and relocations)
+        if getattr(self.net, "hosts", None) is not None:
+            out["same_host_mb"] = float(self.__dict__.get("_tr_same_host_mb", 0.0))
+            out["cross_host_mb"] = float(self.__dict__.get("_tr_cross_host_mb", 0.0))
         out["relocated_mb_nominal"] = float(self.mb_relocated)                            # the older count: whole input of each relocated request, including states that stay put
         out["mean_containers"] = out["provisioned_container_s"] / max(1e-9, out["window_s"])
         out["mean_capacity"] = out["provisioned_capacity_s"] / max(1e-9, out["window_s"])
@@ -418,6 +451,23 @@ class Sim:
         if self.in_window(ta):
             self.n_arrived += 1
             self.win[r.id] = ta
+        router_policy = self.__dict__.get("router_policy")
+        learned_scorer = getattr(router_policy, "learned_scorer", None)
+        needs_live_state = (bool(getattr(router_policy, "requires_live_state", False)) or
+                            bool(getattr(learned_scorer, "requires_live_state", False)))
+        if needs_live_state:
+            self._router_state_tracking = True
+            self.__dict__.setdefault("active_requests", {})
+            r.task_status = [0 for _ in range(wf.n)]
+            r.task_actual_node = [-1 for _ in range(wf.n)]
+            r.task_queue_node = [-1 for _ in range(wf.n)]
+            r.task_start_time = [-1.0 for _ in range(wf.n)]
+        if self._router_state_tracking:
+            self.active_requests[int(r.id)] = r
+        if router_policy is not None:
+            callback = getattr(router_policy, "workflow_arrived", None)
+            if callback is not None:
+                callback(self, r)
         if not self._plan(r):
             self.waiting.append(r)
 
@@ -443,6 +493,8 @@ class Sim:
         for t in range(wf.n):                                    # A-23: reserve the input states' storage at planning
             self.storage_used[r.plan[t]] += wf.input_total(t)
         for root in wf.roots:
+            if self._router_state_tracking:
+                r.task_status[root] = 1
             self._at(self.now + self._stt(wf.input_size, r.origin, r.plan[root]), "state", r, root)
         return True
 
@@ -469,6 +521,10 @@ class Sim:
             self._reroute(run)
             return
         run.node, run.t_enq = k, self.now
+        if self._router_state_tracking:
+            run.req.task_status[run.task] = 2
+            run.req.task_queue_node[run.task] = int(k)
+            run.req.task_start_time[run.task] = -1.0
         first = run.t_first is None
         if first:
             run.t_first = self.now
@@ -505,6 +561,12 @@ class Sim:
             # A-25b (2026-10-14): no node that holds f has room for the request's input states (storage exhausted under deep
             # overload). The paper does not cover this; like A-24 (wait and retry) the request stays where it is, keeps its
             # storage, and tries again after 1 s of simulated time (an instance of f may be placed back, or room may free up).
+            if self._router_state_tracking:
+                # This run is waiting for a retry, not present in a function
+                # queue. Keep the existing status feature, but invalidate the
+                # indexed queue location used by the online observation path.
+                run.req.task_queue_node[run.task] = -1
+                run.req.task_start_time[run.task] = -1.0
             self.n_parked += 1
             self._at(self.now + 1.0, "enqueue", run, run.node)
             return
@@ -525,6 +587,10 @@ class Sim:
         self.storage_used[k_old] -= run.total
         self.storage_used[k_new] += run.total
         run.node = k_new
+        if self._router_state_tracking:
+            run.req.task_status[run.task] = 1
+            run.req.task_queue_node[run.task] = -1
+            run.req.task_start_time[run.task] = -1.0
         if getattr(self, "trace_live", False):                    # trace only: a relocated run is in transit to k_new until it enqueues
             self.__dict__.setdefault("_infl_key", {})[(run.req.id, run.task)] = k_new
             i_ = self.__dict__.setdefault("_infl", {})
@@ -559,8 +625,25 @@ class Sim:
 
     def _start(self, ins, run):
         s = self._exec_s(run)
+        if self._late_idle is not None and ins.state == IDLE and ins.run is None:
+            self._late_idle[ins.node][ins.f] -= 1
         ins.state, ins.run, ins.busy_until = BUSY, run, self.now + s
         run.t_start = self.now
+        if self._router_state_tracking:
+            run.req.task_status[run.task] = 3
+            run.req.task_actual_node[run.task] = int(ins.node)
+            run.req.task_queue_node[run.task] = -1
+            run.req.task_start_time[run.task] = float(self.now)
+        route_observer = self.__dict__.get("route_observer")
+        router_policy = self.__dict__.get("router_policy")
+        notified = set()
+        for observer in (route_observer, router_policy):
+            if observer is None or id(observer) in notified:
+                continue
+            notified.add(id(observer))
+            callback = getattr(observer, "task_started", None)
+            if callback is not None:
+                callback(self, ins, run)
         if self.trace is not None and getattr(self, "trace_snap", False):
             self.__dict__.setdefault("_snap_started", set()).add((run.req.id, run.task))
         if self.queue_priority is not None and hasattr(self.queue_priority, "on_start"):
@@ -679,6 +762,10 @@ class Sim:
         """FROZEN-5 rule, called at the very start of a task's completion (its container still counts as busy, its input still as stored).
         wait(k) = 0 if idle containers of f on k exceed (queued + tasks this completion has already sent there), else
         (queued + sent + 1 - idle) x nominal execution time / containers of f on k. Ties: smaller transfer, then lower node index."""
+        router_policy = self.__dict__.get("router_policy")
+        if router_policy is not None:
+            router_policy.late_bind(self, r, wf, t, k0)
+            return
         t0 = time.perf_counter()
         sent = {}
         for ch in wf.children[t]:
@@ -687,17 +774,17 @@ class Sim:
             f, tot = wf.ft[ch], wf.input_total(ch)
             old = int(r.plan[ch])
             size = wf.ss[(t, ch)]
+            counts = self.cnt[f].tolist()
+            execution = float(self.exec_time[f])
             best, bs, bt = old, float("inf"), float("inf")
-            for k in np.flatnonzero(self.cnt[f] > 0):
-                k = int(k)
+            for k, count in enumerate(counts):
+                if count <= 0:
+                    continue
                 if self.esc[k] - self.storage_used[k] + (tot if k == old else 0.0) < tot - 1e-9:
                     continue
-                idle = 0
-                for i in self.inst[k][f]:
-                    if i.state == IDLE and i.run is None:
-                        idle += 1
+                idle = self._late_idle[k][f]
                 ql = len(self.queue[k][f]) + sent.get((f, k), 0)
-                wait = 0.0 if idle > ql else (ql + 1 - idle) * float(self.exec_time[f]) / max(1, int(self.cnt[f, k]))
+                wait = 0.0 if idle > ql else (ql + 1 - idle) * execution / count
                 tr = self.net.stt(size, k0, k)
                 sc_ = tr + wait
                 if sc_ < bs - 1e-12 or (abs(sc_ - bs) <= 1e-12 and tr < bt - 1e-12):
@@ -712,9 +799,18 @@ class Sim:
     def _ev_done(self, ins, token, c):
         run = ins.run
         r, wf, t, k = run.req, run.req.wf, run.task, ins.node
+        # Record the observed completion before late binding asks the router
+        # to reason about this task's newly available outputs.
+        if self._router_state_tracking:
+            r.task_status[t] = 4
+            r.task_actual_node[t] = int(k)
+            r.task_queue_node[t] = -1
+            r.task_start_time[t] = -1.0
         if self.late_bind:
             self._late_bind(r, wf, t, k)
         ins.run, ins.state = None, IDLE
+        if self._late_idle is not None:
+            self._late_idle[k][ins.f] += 1
         self.storage_used[k] -= run.total                          # consumed input states are removed (p.5)
         for ch in wf.children[t]:
             if self.trace is not None and getattr(self, "trace_live", False):
@@ -727,6 +823,8 @@ class Sim:
                 if len(h) == len(wf.parents[ch]):
                     self._bind_join(r, ch, h)
             else:
+                if self._router_state_tracking:
+                    r.task_status[ch] = 1
                 self._at(self.now + self._stt(wf.ss[(t, ch)], k, r.plan[ch]), "state", r, ch)
         if self.trace is not None and self.in_window(r.t_arr):
             self.trace["tasks"].append((r.id, wf.id, t, r.plan[t], k, run.t_first, run.t_start, self.now, run.n_moves))
@@ -737,6 +835,13 @@ class Sim:
             if self.trace is not None and self.in_window(r.t_arr):
                 self.trace["reqs"].append((r.id, wf.id, r.t_arr, self.now))
             self.active -= 1
+            if self._router_state_tracking:
+                self.active_requests.pop(int(r.id), None)
+            router_policy = self.__dict__.get("router_policy")
+            if router_policy is not None:
+                callback = getattr(router_policy, "workflow_completed", None)
+                if callback is not None:
+                    callback(self, r)
             if self.in_window(r.t_arr):
                 self.makespans.append(self.now - r.t_arr)
                 ok = self.now - r.t_arr <= self.slo_factor * self.crit_path[wf.id]
@@ -774,6 +879,8 @@ class Sim:
             self.storage_used[k] += total
             r.plan[t] = k
         for s, size in held:
+            if self._router_state_tracking:
+                r.task_status[t] = 1
             self._at(self.now + self._stt(size, s, k), "state", r, t)
         del r.held[t]
 
@@ -807,7 +914,9 @@ class Sim:
             self.n_add_deferred += 1
             self._destroy(ins)                                     # frees its room and starts what now fits
             return
-        self.inst[ins.node][ins.f].remove(ins)
+        if self._late_idle is not None and ins.state == IDLE and ins.run is None:
+            self._late_idle[k][ins.f] -= 1
+        self.inst[k][ins.f].remove(ins)
         ins.f, ins.swap_to, ins.state = g, None, COLD
         ins.warm_at = self.now + self.cold_start[g]
         ins.token += 1
@@ -824,6 +933,8 @@ class Sim:
         if token != ins.token or ins.state != COLD:
             return
         ins.state = IDLE
+        if self._late_idle is not None and ins.run is None:
+            self._late_idle[ins.node][ins.f] += 1
         self._dispatch(ins.node, ins.f)
 
     # ------------------------------------------------------------------------------------------------ elastic capacity
@@ -899,6 +1010,8 @@ class Sim:
     def _destroy(self, ins):
         """Take the instance out of its slot. A pending removal (swap_to == -1) has already left the count."""
         self._acct()
+        if self._late_idle is not None and ins.state == IDLE and ins.run is None:
+            self._late_idle[ins.node][ins.f] -= 1
         self.inst[ins.node][ins.f].remove(ins)
         ins.token += 1                                               # a stale 'warm' or 'done' event for it is ignored
         ins.state = None
@@ -1055,6 +1168,9 @@ class Sim:
                 assert abs(total - self.sc.ecc[k]) <= 1e-9, f"node {k}: {total} weighted capacity != ecc {self.sc.ecc[k]} (D-7)"
             assert self.storage_used[k] <= self.esc[k] + 1e-6, f"node {k}: storage overflow"
             for f in range(self.F):
+                if self._late_idle is not None:
+                    idle = sum(i.state == IDLE and i.run is None for i in self.inst[k][f])
+                    assert self._late_idle[k][f] == idle, f"idle count mismatch at (f={f}, k={k})"
                 n_final = sum(1 for i in self.inst[k][f] if i.swap_to is None) + \
                     sum(1 for g in range(self.F) for i in self.inst[k][g] if i.swap_to == f) + self.pending_add[k].count(f)
                 assert n_final == self.cnt[f, k], f"cnt mismatch at (f={f}, k={k})"

@@ -25,6 +25,7 @@ Rules, so that nothing is hidden:
 """
 from __future__ import annotations
 
+from functools import lru_cache
 import json
 from pathlib import Path
 
@@ -108,6 +109,12 @@ class CrnSampler:
         u = crn_uniform(self.seed, int(req_id), int(task))
         return float(np.interp(u, QUANTILES, self.q[int(f)]))
 
+    def forecast_bank_sampler(self):
+        """Reuse identical keyed durations across candidates in one forecast bank."""
+        sampler = CrnSampler(self.q, self.seed)
+        sampler.for_run = lru_cache(maxsize=65_536)(self.for_run)
+        return sampler
+
     def __call__(self, f, rng):
         return float(np.interp(rng.random(), QUANTILES, self.q[int(f)]))
 
@@ -138,7 +145,8 @@ def azure_series(seed, n_bins, span="dev", ptm_range=PTM_RANGE, tries=4000):
 
 
 def build(seed, rho=0.7, ne=20, duration_s=300.0, mix="uniform", weights="uniform", profiles=None, bw=None, apps=None, rate_cap=None,
-          arrivals="poisson", span="dev", peak_tasks_cap=PEAK_TASKS_CAP, mem_scale=1.0):
+          arrivals="poisson", span="dev", peak_tasks_cap=PEAK_TASKS_CAP, mem_scale=1.0,
+          network_model="HOP-1", network_profile=None, trace_window=None):
     """apps: the applications of this experiment (names from BENCHMARKS; default all six). One application per experiment keeps one of
     them from dominating the results. rate_cap: the most requests per second the testbed can drive; when the rate needed for `rho` is higher
     the rate is capped and meta["rho_effective"] says what load was actually offered.
@@ -177,6 +185,15 @@ def build(seed, rho=0.7, ne=20, duration_s=300.0, mix="uniform", weights="unifor
     net = transit_stub(ne, rng) if bw is None else transit_stub(ne, rng)
     if bw is not None:
         net.bw = float(bw)
+    if network_model == "HOST-1":
+        if network_profile is None:
+            raise ValueError("HOST-1 requires a measured network profile")
+        from pathlib import Path
+        profile = json.loads(Path(network_profile).expanduser().read_text())
+        hosts = np.arange(ne) * 4 // ne
+        net.use_hosts(hosts, profile["local_mb_s"], profile["remote_mb_s"])
+    elif network_model != "HOP-1":
+        raise ValueError("Unknown network model")
     ecc = rng.integers(5, 26, ne)                                          # DFPS Table 2: 5-25 containers per node
     esc = rng.uniform(10, 30, ne) * 1024.0                                 # MB
     work = np.asarray(work)
@@ -191,7 +208,21 @@ def build(seed, rho=0.7, ne=20, duration_s=300.0, mix="uniform", weights="unifor
             raise ValueError("azure arrivals drive one application per experiment")
         from dfps.traces import thin_arrivals
         n_bins = int(np.ceil(duration_s / 60.0))
-        series, trow, toff, ptm = azure_series(seed, n_bins, span)
+        if trace_window is None:
+            series, trow, toff, ptm = azure_series(seed, n_bins, span)
+        else:
+            # A preregistered source window can be shared across workloads with
+            # different warm-up lengths. Use its prefix of exactly n_bins; the
+            # default seed-based selection remains byte-for-byte unchanged.
+            from dfps.traces import load_counts
+            trow, toff = int(trace_window["trace_row"]), int(trace_window["trace_offset_min"])
+            all_counts = load_counts("F1", span).astype(float)
+            if not (0 <= trow < all_counts.shape[0] and 0 <= toff <= all_counts.shape[1] - n_bins):
+                raise ValueError("trace_window is outside the selected Azure development span")
+            series = all_counts[trow, toff:toff + n_bins].copy()
+            if series.size != n_bins or float(series.mean()) <= 0.0:
+                raise ValueError("trace_window does not contain a nonempty arrival segment")
+            ptm = float(series.max() / series.mean())
         mean_tasks = float(workflows[0].n)
         rate = series / series.mean() * lam                                 # requests/s per minute, mean = the rate the target load needs
         scale = min(1.0, float(peak_tasks_cap) / (float(rate.max()) * mean_tasks)) if peak_tasks_cap else 1.0
@@ -218,6 +249,7 @@ def build(seed, rho=0.7, ne=20, duration_s=300.0, mix="uniform", weights="unifor
                 cold_init_over_median_task=cold_ratio, dag_source="SeBS-Flow Table 4 (dfps/sebsflow.py)",
                 profile_source=prof["source"], cold_start_model="measured SeBS-Flow initialisation (AWS 2024)", duration_s=duration_s, **trace_meta)
     sc = Scenario(functions, workflows, net, ecc, esc, arrivals, meta)
+    sc.meta["network_model"] = network_model
     if mem_scale != 1.0:
         # cost test (16 Nov 2026): the same arrivals on a cluster with a fraction of the memory. The rate was fixed above from the ORIGINAL capacity, so the load against the
         # scaled cluster is rho / mem_scale. Per-node capacities are scaled and rounded (at least 1); the node count is unchanged.
